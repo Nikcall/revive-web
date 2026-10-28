@@ -8,6 +8,9 @@ import { clip, isRuMobile, normalizeRuPhone, parseAttributionCookie } from '../u
 import { rateLimitHit } from '../utils/rateLimit'
 
 function fromCookie(event: Parameters<typeof getCookie>[0]): AttributionSnapshot {
+  if (getCookie(event, 'revive_cookie_consent') !== 'accepted') {
+    return parseAttributionCookie('')
+  }
   return parseAttributionCookie(getCookie(event, ATTR_COOKIE) || '')
 }
 
@@ -54,8 +57,10 @@ export default defineEventHandler(async (event) => {
   const crmKey = String(config.crmLeadsKey || '').trim()
 
   if (!crmUrl) {
-    console.info('[leads] stub (NUXT_CRM_LEADS_URL empty)', payload)
-    return { success: true, lead_id: null, forwarded: false }
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Заявка временно недоступна. Позвоните или напишите в мессенджер.',
+    })
   }
 
   try {
@@ -68,6 +73,12 @@ export default defineEventHandler(async (event) => {
         'x-revive-client-ip': ip,
       },
     })
+    if (crm?.success !== true) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Не удалось передать заявку. Позвоните или напишите в мессенджер.',
+      })
+    }
     return {
       success: true,
       lead_id: crm?.lead_id ?? null,
@@ -80,7 +91,7 @@ export default defineEventHandler(async (event) => {
     if (status === 400 || status === 422) {
       throw createError({ statusCode: 422, statusMessage: 'Проверьте телефон и поля формы' })
     }
-    console.error('[leads] CRM error', error)
+    console.error('[leads] CRM error', { status })
     throw createError({
       statusCode: 502,
       statusMessage: 'Не отправилось. Позвоните или напишите в мессенджер — мы на связи.',

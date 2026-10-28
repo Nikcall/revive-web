@@ -1,15 +1,78 @@
-export default defineEventHandler(() => {
-  const urls = [
-    { loc: '/', lastmod: new Date().toISOString(), priority: 1.0, changefreq: 'weekly' as const },
-    { loc: '/prices', lastmod: new Date().toISOString(), priority: 0.9, changefreq: 'weekly' as const },
-    { loc: '/contacts', lastmod: new Date().toISOString(), priority: 0.8, changefreq: 'monthly' as const },
-    { loc: '/remont-noutbukov', lastmod: new Date().toISOString(), priority: 0.9, changefreq: 'weekly' as const },
-    { loc: '/remont-kompyuterov', lastmod: new Date().toISOString(), priority: 0.9, changefreq: 'weekly' as const },
-    { loc: '/remont-smartfonov', lastmod: new Date().toISOString(), priority: 0.9, changefreq: 'weekly' as const },
-    { loc: '/remont-planshetov', lastmod: new Date().toISOString(), priority: 0.8, changefreq: 'weekly' as const },
-    { loc: '/remont-iphone', lastmod: new Date().toISOString(), priority: 0.9, changefreq: 'weekly' as const },
-    { loc: '/chistka-noutbuka', lastmod: new Date().toISOString(), priority: 0.7, changefreq: 'monthly' as const },
+import { PRODUCTION_SITE_URL } from '#shared/site-env'
+
+const STATIC_ROUTES = [
+  '/',
+  '/prices',
+  '/contacts',
+  '/remont-iphone',
+  '/remont-smartfonov',
+  '/remont-noutbukov',
+  '/remont-planshetov',
+  '/remont-kompyuterov',
+  '/remont-monoblokov',
+  '/remont-ipad',
+  '/remont-imac',
+  '/ustanovka-po',
+  '/dopolnitelnye-uslugi',
+  '/chistka-noutbuka',
+  '/uslugi',
+  '/b2b',
+]
+
+export default defineEventHandler(async () => {
+  const base = PRODUCTION_SITE_URL
+
+  const urls = STATIC_ROUTES.map((path) => ({
+    loc: `${base}${path}`,
+    changefreq: path === '/' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1.0 : 0.8,
+  }))
+
+  try {
+    const catalog = await $fetch<{ services?: Array<{ landing_path?: string }> }>('/api/catalog', {
+      timeout: 8000,
+    })
+    for (const svc of catalog.services || []) {
+      if (svc.landing_path && !STATIC_ROUTES.includes(svc.landing_path)) {
+        urls.push({
+          loc: `${base}${svc.landing_path}`,
+          changefreq: 'weekly',
+          priority: 0.7,
+        })
+      }
+    }
+  } catch (error) {
+    console.warn('[sitemap] Could not load catalog routes', error)
+  }
+
+  // Section index pages are listed only when they have published content,
+  // so empty sections are not offered to search engines.
+  const sections: Array<{ index: string; api: string; prefix: string }> = [
+    { index: '/articles', api: '/api/posts?limit=50', prefix: '/articles' },
+    { index: '/cases', api: '/api/cases?limit=50', prefix: '/cases' },
   ]
+  for (const section of sections) {
+    try {
+      const res = await $fetch<{
+        data?: Array<{ slug?: string; published_at?: string; status?: string }>
+      }>(section.api, { timeout: 8000 })
+      const items = (res.data || []).filter(
+        (item): item is { slug: string; published_at?: string; status: string } =>
+          item.status === 'published' && Boolean(item.slug),
+      )
+      if (!items.length) continue
+      urls.push({ loc: `${base}${section.index}`, changefreq: 'weekly', priority: 0.6 })
+      for (const item of items) {
+        urls.push({
+          loc: `${base}${section.prefix}/${item.slug}`,
+          changefreq: 'monthly',
+          priority: 0.6,
+        })
+      }
+    } catch (error) {
+      console.warn(`[sitemap] Could not load ${section.index}`, error)
+    }
+  }
 
   return urls
 })

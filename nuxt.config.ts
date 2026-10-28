@@ -1,3 +1,5 @@
+import { PRODUCTION_SITE_URL } from './shared/site-env'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-28',
   srcDir: 'app',
@@ -57,11 +59,12 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/sitemap'],
 
   site: {
-    url: process.env.NUXT_PUBLIC_SITE_URL || 'https://revive.su',
+    url: PRODUCTION_SITE_URL,
   },
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
+    excludeAppSources: ['nuxt:pages'],
     exclude: [
       '/track',
       '/qr',
@@ -70,6 +73,5 @@ export default defineNuxtConfig({
       '/return',
       '/api/**',
     ],
-    canonical: false,
   },
 })
