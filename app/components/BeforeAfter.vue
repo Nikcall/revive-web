@@ -4,6 +4,7 @@ import type { CmsCase } from '~/types/cms'
 const props = defineProps<{ cases: CmsCase[] }>()
 const pos = ref<Record<string, number>>({})
 const dragging = ref<string | null>(null)
+const featuredCases = computed(() => props.cases.slice(0, 3))
 
 function setPos(slug: string, value: number) {
   pos.value[slug] = Math.min(100, Math.max(0, value))
@@ -24,7 +25,7 @@ function onMove(event: PointerEvent, slug: string, el: HTMLElement) {
       <p class="sb">Реальные устройства, реальные результаты — перетащите ползунок и убедитесь сами</p>
     </div>
     <div class="bag">
-      <article v-for="item in cases" :key="item.slug" class="bac">
+      <article v-for="item in featuredCases" :key="item.slug" class="bac">
         <div
           class="sl"
           @pointerdown="dragging = item.slug"
@@ -32,14 +33,17 @@ function onMove(event: PointerEvent, slug: string, el: HTMLElement) {
           @pointerleave="dragging = null"
           @pointermove="onMove($event, item.slug, $event.currentTarget as HTMLElement)"
         >
-          <div class="lay before" :style="{ backgroundImage: `url(${item.before_url})` }" />
-          <div
+          <img class="lay before" :src="item.before_url" :alt="`До ремонта: ${item.title}`" loading="lazy" decoding="async">
+          <img
             class="lay after"
+            :src="item.after_url"
+            :alt="`После ремонта: ${item.title}`"
+            loading="lazy"
+            decoding="async"
             :style="{
-              backgroundImage: `url(${item.after_url})`,
               clipPath: `inset(0 ${100 - (pos[item.slug] ?? 50)}% 0 0)`,
             }"
-          />
+          >
           <div class="line" :style="{ left: (pos[item.slug] ?? 50) + '%' }">
             <span>⇄</span>
           </div>
@@ -47,7 +51,10 @@ function onMove(event: PointerEvent, slug: string, el: HTMLElement) {
           <span class="bdg before-b">ДО</span>
         </div>
         <div class="bi">
-          <h3>{{ item.title }}</h3>
+          <h3 class="case-title">
+            <NuxtLink v-if="item.href" :to="item.href">{{ item.title }}</NuxtLink>
+            <template v-else>{{ item.title }}</template>
+          </h3>
           <p>{{ item.text }}</p>
           <div class="tgs">
             <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
@@ -125,8 +132,10 @@ function onMove(event: PointerEvent, slug: string, el: HTMLElement) {
 .lay {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: top center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 .lay.before {
   filter: saturate(0.45) brightness(0.72);
@@ -183,6 +192,8 @@ function onMove(event: PointerEvent, slug: string, el: HTMLElement) {
   font-size: 14px;
   margin-bottom: 6px;
 }
+.bi h3 a { color: inherit; }
+.bi h3 a:hover { color: var(--brand); }
 .bi p {
   font-size: 12px;
   color: #888;

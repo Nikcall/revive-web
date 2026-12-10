@@ -8,8 +8,8 @@ usePageSeo({
   title: page.value.seo_title,
   description: page.value.seo_description,
   canonical: page.value.canonical,
-  ogTitle: 'Ремонт компьютеров, ноутбуков, смартфонов с выездом по Сургуту — REVIVE',
-  ogDescription: 'Ремонт компьютерной, мобильной и цифровой техники в Сургуте. Бесплатная диагностика, выезд мастера, гарантия на все работы. Быстро, честно, удобно!',
+  ogTitle: 'Ремонт компьютеров, ноутбуков и смартфонов в Сургуте — REVIVE',
+  ogDescription: 'Ремонт компьютерной и мобильной техники в Сургуте. Диагностика 0 ₽ при ремонте, стоимость согласуем до работ, забор и доставка по городу по согласованию.',
   ogImage: page.value.og_image,
 })
 
@@ -40,11 +40,53 @@ useJsonLd({
   '@type': 'WebSite',
   name: 'REVIVE',
   url: baseUrl,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${baseUrl}/?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
+})
+
+const settings = content.value.settings
+const dailyHours = settings.hours.match(/^Ежедневно(?: с)?\s+(\d{2}:\d{2})\s*(?:–|-|до)\s*(\d{2}:\d{2})$/i)
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'RepairService',
+  '@id': `${baseUrl}/#business`,
+  name: settings.site_name || 'REVIVE',
+  description: 'Ремонт компьютеров, ноутбуков, смартфонов и планшетов в Сургуте. Стоимость согласуем до начала работ.',
+  image: `${baseUrl}/og.jpg`,
+  logo: `${baseUrl}/logo.webp`,
+  serviceType: 'Ремонт компьютерной и мобильной техники',
+  knowsAbout: [
+    'Ремонт компьютеров и ноутбуков',
+    'Ремонт смартфонов и телефонов',
+    'Ремонт планшетов и iPad',
+    'Ремонт техники Apple',
+    'Компонентный ремонт плат',
+  ],
+  url: baseUrl,
+  priceRange: '₽₽',
+  telephone: settings.phone,
+  email: settings.email,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: settings.city || 'Сургут',
+    addressRegion: 'ХМАО-Югра',
+    addressCountry: 'RU',
   },
+  openingHoursSpecification: dailyHours ? {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: dailyHours[1],
+    closes: dailyHours[2],
+  } : undefined,
+  areaServed: {
+    '@type': 'City',
+    name: settings.city || 'Сургут',
+  },
+  sameAs: [
+    settings.telegram,
+    settings.whatsapp,
+    settings.vk,
+    settings.maps_2gis,
+    settings.maps_yandex,
+  ].filter(Boolean),
 })
 </script>
 
@@ -58,6 +100,5 @@ useJsonLd({
       :faq="content.faq"
       :catalog-prices="priceItems"
     />
-    <RepairCases />
   </main>
 </template>

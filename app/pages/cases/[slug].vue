@@ -9,17 +9,45 @@ if (!caseItem.value) {
 
 const c = caseItem.value
 
-useHead({
-  title: `${c.title} — REVIVE Service`,
-  meta: [
-    { name: 'description', content: `${c.device} — ${c.problem}. Диагностика и ремонт в REVIVE Service, Сургут.` },
-  ],
+useBreadcrumb([
+  { name: 'Главная', href: '/' },
+  { name: 'Кейсы', href: '/cases' },
+  { name: c.title, href: `/cases/${slug}` },
+])
+
+usePageSeo({
+  title: `${c.title} — REVIVE`,
+  description: `${c.device} — ${c.problem}. Диагностика и ремонт в REVIVE, Сургут.`,
+  canonical: `/cases/${slug}`,
+  ogImage: c.cover_image || undefined,
+  ogType: 'article',
+})
+
+const { public: { siteUrl } } = useRuntimeConfig()
+const reqUrl = useRequestURL()
+const baseUrl = (siteUrl && !siteUrl.includes('localhost')) ? siteUrl : `${reqUrl.protocol}//${reqUrl.host}`
+
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: c.title,
+  description: `${c.device} — ${c.problem}. Диагностика и ремонт в REVIVE, Сургут.`,
+  image: c.cover_image ? (c.cover_image.startsWith('http') ? c.cover_image : `${baseUrl}${c.cover_image}`) : `${baseUrl}/og.jpg`,
+  datePublished: c.published_at || undefined,
+  author: { '@type': 'Organization', name: 'REVIVE' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'REVIVE',
+    logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` },
+  },
+  mainEntityOfPage: `${baseUrl}/cases/${slug}`,
 })
 </script>
 
 <template>
   <article v-if="c" class="case-detail">
     <div class="wrap">
+      <Breadcrumbs :items="[{ name: 'Главная', href: '/' }, { name: 'Кейсы', href: '/cases' }, { name: c.title, href: `/cases/${slug}` }]" />
       <NuxtLink to="/cases" class="back">&larr; Все кейсы</NuxtLink>
 
       <header class="case-head">

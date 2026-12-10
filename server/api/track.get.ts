@@ -27,12 +27,13 @@ export default defineEventHandler(async (event) => {
       params: { number, phone },
       timeout: 10000,
     })
+    setHeader(event, 'cache-control', 'no-store')
     return result
   } catch (err: any) {
     const status = err?.response?.status || err?.statusCode || 502
     const body = err?.response?._data || err?.data
     throw createError({
-      statusCode: status === 404 ? 404 : 502,
+      statusCode: [400, 401, 404, 429].includes(status) ? status : 502,
       statusMessage: body?.error || 'Заявка не найдена',
     })
   }

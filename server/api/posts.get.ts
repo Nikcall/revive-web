@@ -17,10 +17,10 @@ type PostItem = {
   status: string
 }
 
-function resolveUrl(base: string, val: string | null | undefined): string {
+function resolveUrl(_base: string, val: string | null | undefined): string {
   if (!val) return ''
   if (val.startsWith('http') || val.startsWith('/')) return val
-  return `${base}/assets/${val}?key=cover-large`
+  return `/api/cms-assets/${val}`
 }
 
 function mapPost(item: PostItem, base: string) {
@@ -57,7 +57,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     if (slug) {
-      const body = await $fetch<DirectusResponse<PostItem>>(`${base}/items/posts`, {
+      const body = await $fetch<DirectusResponse<PostItem[]>>(`${base}/items/posts`, {
         params: {
           filter: { slug, status: 'published' },
           limit: 1,

@@ -50,7 +50,7 @@ function toggle(i: number) {
       <div class="head">
         <span class="eyebrow">Из практики</span>
         <h2 class="title">Реальные <span>ремонты</span></h2>
-        <p class="subtitle">Каждый кейс — реальный случай из практики REVIVE.</p>
+        <p class="subtitle">Каждый кейс — реальный случай из нашей практики.</p>
       </div>
       <div class="grid">
         <div

@@ -53,7 +53,7 @@ function rub(value: number) {
 export function formatPriceItem(item: Pick<PriceItem, 'price_type' | 'price_from' | 'price_to' | 'price_fixed'>) {
   switch (item.price_type) {
     case 'free':
-      return 'Бесплатно'
+      return '0 ₽ при ремонте'
     case 'on_request':
       return 'По результатам диагностики'
     case 'fixed':

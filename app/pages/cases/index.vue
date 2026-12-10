@@ -3,17 +3,22 @@ definePageMeta({ layout: 'default' })
 
 const { cases } = await useCases({ limit: 20 })
 
-useHead({
-  title: 'Реальные ремонты — REVIVE Service',
-  meta: [
-    { name: 'description', content: 'Примеры реальных ремонтов из практики REVIVE Service в Сургуте — от диагностики до результата.' },
-  ],
+useBreadcrumb([
+  { name: 'Главная', href: '/' },
+  { name: 'Кейсы', href: '/cases' },
+])
+
+usePageSeo({
+  title: 'Реальные ремонты — REVIVE',
+  description: 'Примеры реальных ремонтов из практики REVIVE в Сургуте — от диагностики до результата.',
+  canonical: '/cases',
 })
 </script>
 
 <template>
   <section class="cases-page">
     <div class="wrap">
+      <Breadcrumbs :items="[{ name: 'Главная', href: '/' }, { name: 'Кейсы', href: '/cases' }]" />
       <div class="head">
         <span class="eyebrow">Из практики</span>
         <h1>Реальные <span>ремонты</span></h1>
@@ -42,7 +47,8 @@ useHead({
       </div>
 
       <div v-else class="empty">
-        <p>Кейсы пока не добавлены. Зайдите позже — мы регулярно публикуем примеры ремонтов.</p>
+        <p>Подробные истории ремонтов пока не опубликованы.</p>
+        <NuxtLink class="btn-outline" to="/#works">Посмотреть примеры на главной <span aria-hidden="true">→</span></NuxtLink>
       </div>
     </div>
   </section>
@@ -161,10 +167,14 @@ h1 span {
 }
 .empty {
   text-align: center;
-  padding: 80px 0;
+  padding: 32px 20px;
+  border-radius: 18px;
+  background: #f4f4f2;
   color: var(--dim);
   font-size: 16px;
+  line-height: 1.5;
 }
+.empty .btn-outline { margin-top: 20px; font-size: 14px; }
 @media (max-width: 880px) {
   .grid { grid-template-columns: 1fr 1fr; }
   .wrap { padding: 0 24px; }

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { applyServicesPricesSchema } from './schema/services-prices.mjs'
 import { applyCasesSchema } from './schema/cases-schema.mjs'
 import { applyPostsSchema } from './schema/posts-schema.mjs'
+import { applyMediaSchema } from './schema/media.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DIRECTUS = process.env.DIRECTUS_URL || 'http://localhost:8055'
@@ -134,20 +135,26 @@ for (const col of COLLECTIONS) {
 await applyServicesPricesSchema(api, token)
 await applyCasesSchema(api, token)
 await applyPostsSchema(api, token)
+await applyMediaSchema(api, token)
 
-const roles = await api('/roles?filter[name][_eq]=Public', {}, token)
-const publicId = roles.data?.[0]?.id
-if (publicId) {
-  const perms = await api(`/permissions?filter[role][_eq]=${publicId}&filter[action][_eq]=read&limit=-1`, {}, token)
+const policies = await api('/policies?limit=-1', {}, token)
+const publicPolicy = (policies.data || []).find((item) => item.name === '$t:public_label' || item.name === 'Public')
+if (publicPolicy?.id) {
+  const perms = await api(`/permissions?filter[policy][_eq]=${publicPolicy.id}&filter[action][_eq]=read&limit=-1`, {}, token)
   const have = new Set((perms.data || []).map((p) => p.collection))
-  for (const name of [...COLLECTIONS.map((c) => c.collection), 'cases', 'posts']) {
+  for (const name of [...COLLECTIONS.map((c) => c.collection), 'cases', 'posts', 'directus_files']) {
     if (have.has(name)) continue
+    const publicFilter = name === 'cases' || name === 'posts'
+      ? { status: { _eq: 'published' } }
+      : {}
     await api('/permissions', {
       method: 'POST',
-      body: JSON.stringify({ role: publicId, collection: name, action: 'read', fields: ['*'], permissions: {}, validation: {} }),
+      body: JSON.stringify({ policy: publicPolicy.id, collection: name, action: 'read', fields: ['*'], permissions: publicFilter, validation: {} }),
     }, token)
     console.log(`+ public read ${name}`)
   }
+} else {
+  console.log('! public policy not found')
 }
 
 async function empty(collection) {
@@ -163,7 +170,7 @@ const heroSeed = {
   hero_button_url: seed.settings.hero_button_url,
 }
 if (!settingsNow.data?.site_name) {
-  await api('/items/site_settings', { method: 'POST', body: JSON.stringify(seed.settings) }, token)
+  await api('/items/site_settings', { method: 'PATCH', body: JSON.stringify(seed.settings) }, token)
   console.log('+ site_settings')
 } else if (!settingsNow.data?.hero_title || !settingsNow.data?.hero_button_text) {
   await api('/items/site_settings', { method: 'PATCH', body: JSON.stringify(heroSeed) }, token)
@@ -187,8 +194,8 @@ if (await empty('faq')) {
   console.log(`+ faq (${seed.faq.length})`)
 }
 
-// Seed cases (3 examples from practice)
-if (await empty('cases')) {
+// Examples are not published automatically without editorial verification.
+if (process.env.CMS_SEED_CASES === '1' && await empty('cases')) {
   const casesSeed = [
     {
       title: 'Gigabyte B450M DS3H — нет старта',
@@ -237,7 +244,7 @@ if (await empty('cases')) {
   console.log(`+ cases (${casesSeed.length})`)
 }
 
-if (process.env.CMS_FORCE_SEED || process.env.CMS_SEED_POSTS) {
+if (process.env.CMS_FORCE_SEED === '1' || process.env.CMS_SEED_POSTS === '1') {
   const existingPosts = await api('/items/posts?limit=-1', {}, token)
   const existingSlugs = new Set((existingPosts.data || []).map((p) => p.slug))
 

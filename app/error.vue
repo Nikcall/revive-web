@@ -9,7 +9,7 @@ const title = computed(() => (isNotFound.value ? 'Страница не найд
 useHead({
   title: title.value,
   meta: [
-    { name: 'description', content: 'Запрошенная страница не найдена на сайте сервисного центра REVIVE.' },
+    { name: 'description', content: 'Запрошенная страница не найдена на сайте мастерской REVIVE.' },
     { name: 'robots', content: 'noindex, nofollow' },
   ],
 })

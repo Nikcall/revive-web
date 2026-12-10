@@ -45,6 +45,14 @@ services:
       TELEMETRY: 'false'
       WEBSOCKETS_ENABLED: 'true'
 
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      - revive_web_uploads:/app/.output/public/uploads
+
 volumes:
   revive_web_pg:
   revive_web_uploads:

@@ -58,20 +58,3 @@ const painted = computed(() => props.variant !== 'radio')
     aria-hidden="true"
   />
 </template>
-
-<style scoped>
-.si {
-  display: block;
-  width: 24px;
-  height: 24px;
-  background-color: currentColor;
-  -webkit-mask: var(--si) center / contain no-repeat;
-  mask: var(--si) center / contain no-repeat;
-}
-.si-img {
-  display: block;
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-</style>

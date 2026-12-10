@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CmsBlock, CmsFaq, CmsHomepage, CmsPrice, CmsService } from '~/types/cms'
+import type { CmsBlock, CmsCase, CmsFaq, CmsHomepage, CmsPrice, CmsService } from '~/types/cms'
 import type { CatalogPrice } from '#shared/catalog'
 import { catalogPriceLabel, matchesLanding } from '#shared/catalog'
 
@@ -14,70 +14,76 @@ const props = defineProps<{
   showAllPrices?: boolean
 }>()
 
+const { content } = await useCms()
+const { settings: cmsMedia } = await useSiteSettings()
+const { cases: featuredCases } = await useCases({ featured: true, limit: 6 })
+const DeferredTrackCta = defineLazyHydrationComponent('visible', () => import('~/components/TrackCta.vue'))
+const DeferredServices = defineLazyHydrationComponent('visible', () => import('~/components/Services.vue'))
+const DeferredAdvantages = defineLazyHydrationComponent('visible', () => import('~/components/Advantages.vue'))
+const DeferredBeforeAfter = defineLazyHydrationComponent('visible', () => import('~/components/BeforeAfter.vue'))
+const DeferredReviews = defineLazyHydrationComponent('visible', () => import('~/components/Reviews.vue'))
+const DeferredPromo = defineLazyHydrationComponent('visible', () => import('~/components/Promo.vue'))
+const DeferredPriceTable = defineLazyHydrationComponent('visible', () => import('~/components/PriceTable.vue'))
+const DeferredRepairSteps = defineLazyHydrationComponent('visible', () => import('~/components/RepairSteps.vue'))
+const DeferredAbout = defineLazyHydrationComponent('visible', () => import('~/components/About.vue'))
+const DeferredB2bHelp = defineLazyHydrationComponent('visible', () => import('~/components/B2bHelp.vue'))
+const DeferredFAQ = defineLazyHydrationComponent('visible', () => import('~/components/FAQ.vue'))
+
 const DEFAULT_ADVANTAGES = [
-  { title: 'Бесплатная диагностика', text: 'При согласии на ремонт', icon: 'check' },
-  { title: 'Гарантия до 6 месяцев', text: 'На работы и комплектующие', icon: 'lock' },
-  { title: 'Выезд по всему Сургуту', text: 'В любой район города', icon: 'pin' },
+  { title: 'Диагностика 0 ₽ при ремонте', text: 'При отказе — по тарифу категории', icon: 'check' },
+  { title: 'До 6 мес', text: 'Гарантия на ремонт', icon: 'lock' },
+  { title: 'Забор и доставка по Сургуту', text: 'По предварительному согласованию', icon: 'pin' },
   { title: 'Без скрытых платежей', text: 'Цена фиксируется до начала', icon: 'shield' },
 ]
 
 const CARE_ITEMS = [
   {
-    title: 'Бесплатная диагностика\nвашего устройства\n(при условии дальнейшего ремонта)',
-    text: 'Проводим бесплатную диагностику, чтобы точно выявить причину неисправности перед ремонтом. Диагностика бесплатна при Вашем согласии на ремонт. В случае отказа Вы оплачиваете только диагностику и получаете подробный акт с результатами проверки.',
-    icon: '/images/icons/adv-1.svg',
+    title: 'Согласование стоимости до ремонта',
+    text: 'Стоимость ремонта и необходимых запчастей известна заранее. Дополнительные работы — только после вашего согласия.',
   },
   {
-    title: 'Быстрая и качественная диагностика',
-    text: 'Мы гарантируем оперативный подход к выявлению неисправностей. В нашем сервисном центре диагностика занимает всего 15 мин! Вы экономите своё время — не нужно долго ждать результатов. Мастер сразу предложит оптимальное решение и согласует дальнейшие действия.',
-    icon: '/images/icons/adv-2.svg',
+    title: 'Диагностика перед ремонтом',
+    text: 'Сначала определяем причину неисправности. При дальнейшем ремонте диагностика — 0 ₽.',
   },
   {
-    title: 'Забота о каждом клиенте',
-    text: 'Мы ценим каждого клиента. Наши мастера учитывают Ваши пожелания и предлагают решения, которые идеально подходят именно Вам: консультируют по всем вопросам, учитывают потребности и бюджет, работают с максимальной заботой о Вашей технике.',
-    icon: '/images/icons/adv-3.svg',
+    title: 'Статус ремонта онлайн',
+    text: 'После приёма техники текущий этап ремонта можно проверить на сайте.',
   },
   {
-    title: 'Честные цены —\nникаких скрытых платежей',
-    text: 'Вы заранее знаете стоимость ремонта — никаких скрытых и дополнительных платежей. Мы ценим Ваше доверие и гарантируем честные условия и прозрачный расчёт.',
-    icon: '/images/icons/adv-4.svg',
-  },
-  {
-    title: 'Ясные этапы ремонта',
-    text: 'Мы объясняем каждый этап ремонта простым языком. Вы всегда знаете, что происходит с Вашей техникой.',
-    icon: '/images/icons/adv-5.svg',
+    title: 'Гарантия на выполненные работы',
+    text: 'Срок зависит от вида ремонта и комплектующих и фиксируется в документах.',
   },
 ]
 
 const visible = computed(() => (props.blocks || []).filter((b) => b.visible !== false))
 
-function heroFrom(block: CmsBlock): CmsHomepage {
-  const bySlug = Object.fromEntries(props.services.map((s) => [s.slug, s]))
-  const cards = [
-    { name: 'Ноутбуки', price: formatPrice(bySlug['remont-noutbukov']?.price_from ?? 600), icon: 'laptop', href: '/remont-noutbukov' },
-    { name: 'Смартфоны', price: formatPrice(bySlug['remont-smartfonov']?.price_from ?? 600), icon: 'phone', href: '/remont-smartfonov' },
-    { name: 'Диагностика', price: 'Бесплатно', icon: 'check', accent: true, href: '/prices' },
-    { name: 'Компьютеры', price: formatPrice(bySlug['remont-kompyuterov']?.price_from ?? 300), icon: 'pc', href: '/remont-kompyuterov' },
-    { name: 'Планшеты', price: formatPrice(bySlug['remont-planshetov']?.price_from ?? 800), icon: 'tablet', href: '/remont-planshetov' },
-    { name: 'Гарантия', price: 'до 6 месяцев', icon: 'shield', href: '/#faq' },
+function floatingCards(): CmsHomepage['floating_cards'] {
+  return [
+    { name: 'Ноутбуки', price: 'Ремонт и обслуживание', icon: 'laptop', href: '/remont-noutbukov' },
+    { name: 'Смартфоны', price: 'Диагностика и ремонт', icon: 'phone', href: '/remont-smartfonov' },
+    { name: 'Компьютеры', price: 'Ремонт и модернизация', icon: 'pc', href: '/remont-kompyuterov' },
+    { name: 'Apple', price: 'iPhone · MacBook · iPad', icon: 'iphone', href: '/remont-iphone' },
   ]
+}
+
+function heroFrom(block: CmsBlock): CmsHomepage {
   return {
-    hero_chip_label: String(block.chip_label || 'Сервисный центр'),
+    hero_chip_label: String(block.chip_label || 'Ремонт техники'),
     hero_chip_city: String(block.chip_city || 'Сургут'),
-    hero_line1_prefix: String(block.line1_prefix || 'Ремонт'),
-    hero_line1_accent: String(block.line1_accent || 'компьютерной'),
-    hero_line2_prefix: String(block.line2_prefix || 'и'),
-    hero_line2_typed: String(block.line2_typed || 'мобильной'),
-    hero_line2_suffix: String(block.line2_suffix || 'техники'),
-    tagline: String(block.tagline || 'Быстро, честно — гарантия до 6 месяцев и выезд по Сургуту.'),
-    cta_primary_text: String(block.cta_primary_text || 'Записаться на ремонт'),
-    cta_primary_href: String(block.cta_primary_href || '#order'),
-    cta_secondary_text: String(block.cta_secondary_text || 'Смотреть прайс'),
-    cta_secondary_href: String(block.cta_secondary_href || '/prices'),
+    hero_line1_prefix: String(block.line1_prefix || 'Ремонт компьютеров,'),
+    hero_line1_accent: String(block.line1_accent || ''),
+    hero_line2_prefix: String(block.line2_prefix || 'ноутбуков и'),
+    hero_line2_typed: String(block.line2_typed || 'смартфонов'),
+    hero_line2_suffix: String(block.line2_suffix || ''),
+    tagline: String(block.tagline || 'Найдём причину неисправности, согласуем стоимость и только после этого приступим к ремонту.'),
+    cta_primary_text: String(block.cta_primary_text || 'Узнать стоимость'),
+    cta_primary_href: String(block.cta_primary_href || '#services'),
+    cta_secondary_text: String(block.cta_secondary_text || 'Оставить заявку'),
+    cta_secondary_href: String(block.cta_secondary_href || '#order'),
     core_title: String(block.core_title || 'REVIVE'),
-    core_subtitle: String(block.core_subtitle || 'SERVICE CENTER'),
+    core_subtitle: String(block.core_subtitle || 'РЕМОНТ ТЕХНИКИ'),
     stats: (block.stats as CmsHomepage['stats']) || [],
-    floating_cards: cards,
+    floating_cards: floatingCards(),
     marquee: (block.marquee as string[]) || [],
     advantages: DEFAULT_ADVANTAGES,
   }
@@ -118,37 +124,77 @@ function tablePrices(_block: CmsBlock) {
   return [...fromCatalog, ...fromSeed]
 }
 
+function aboutImages(block: CmsBlock) {
+  if (cmsMedia.value.workshop.length) return cmsMedia.value.workshop
+  return (block.images as string[]) || [
+    '/images/workshop/laptop.jpg',
+    '/images/workshop/about-board-measure.jpg',
+    '/images/workshop/about-microscope.jpg',
+  ]
+}
+
+function repairCaseItems(block: CmsBlock) {
+  const fromCms = (featuredCases.value || [])
+    .filter((item) => item.before_image && item.after_image)
+    .slice(0, 3)
+    .map((item) => ({
+      slug: item.slug,
+      title: item.title,
+      text: item.result || item.problem,
+      before_url: item.before_image,
+      after_url: item.after_image,
+      tags: item.tags,
+      price_label: '',
+      href: `/cases/${item.slug}`,
+    }))
+  if (fromCms.length) return fromCms
+  return (block.items as CmsCase[]) || []
+}
+
 function stepsOf(block: CmsBlock) {
   const defaults = [
-    { title: 'ЗАЯВКА', text: 'Позвоните нам или оставьте заявку на сайте — опишите проблему. И мы договоримся о передаче техники.', icon: '/images/icons/step-1.svg' },
-    { title: 'Бесплатная диагностика (при условии дальнейшего ремонта)', text: 'Мастер проведет бесплатную диагностику и озвучит решение.', icon: '/images/icons/step-2.svg' },
-    { title: 'РЕМОНТ', text: 'Мастер устранит проблему — вы получите рабочее устройство с гарантией.', icon: '/images/icons/step-3.svg' },
+    { title: 'Заявка', text: 'Позвоните или оставьте заявку на сайте. Коротко расскажите, что случилось с техникой — уточним детали и договоримся, как её передать.', icon: '/images/icons/step-1.svg' },
+    { title: 'Диагностика', text: 'Проверим устройство, определим причину неисправности и необходимый объём работ.', icon: '/images/icons/step-2.svg' },
+    { title: 'Согласование', text: 'Сообщим результаты диагностики, стоимость и сроки ремонта. Приступим к работе только после вашего согласия.', icon: '/images/icons/step-3.svg' },
+    { title: 'Ремонт и выдача', text: 'Устраним неисправность и проверим устройство после ремонта. Когда техника будет готова, сообщим об этом и согласуем удобный способ передачи.', icon: '/images/icons/step-4.svg' },
   ]
   const raw = (block.steps as { title: string; text: string; icon?: string }[]) || defaults
-  return raw.map((step, i) => ({ ...defaults[i], ...step }))
+  return raw.map((step, i) => ({ ...(defaults[i] || {}), ...step }))
 }
 </script>
 
 <template>
   <template v-for="(block, i) in visible" :key="i">
-    <Hero v-if="block.type === 'hero'" :home="heroFrom(block)" :h1="h1 || 'Ремонт компьютерной и мобильной техники'" />
-    <DevicePicker v-else-if="block.type === 'device_picker'" />
-    <TrackCta v-else-if="block.type === 'track_cta'" />
+    <template v-if="block.type === 'hero'">
+      <Hero :home="heroFrom(block)" :h1="h1 || 'Ремонт компьютеров, ноутбуков и смартфонов в Сургуте'" />
+      <MyRepair />
+    </template>
+    <LazyQuizCalculator
+      v-else-if="block.type === 'quiz' && !visible.some((item) => item.type === 'device_picker')"
+      :catalog-prices="catalogPrices"
+      :preset-device="serviceSlug"
+    />
+    <DevicePicker v-else-if="block.type === 'device_picker'" :catalog-prices="catalogPrices" />
+    <DeferredTrackCta v-else-if="block.type === 'track_cta'" class="defer-section" />
     <ClientOnly v-else-if="block.type === 'popular_services'">
-      <PopularServices :slug="serviceSlug" />
+      <LazyPopularServices :slug="serviceSlug" :catalog-prices="catalogPrices" />
     </ClientOnly>
     <template v-else-if="block.type === 'service_advantages'">
-      <Services v-if="block.show_catalog" :services="services" />
-      <Advantages
+      <DeferredServices v-if="block.show_catalog" class="defer-section" :services="services" />
+      <DeferredAdvantages
         v-else
+        class="defer-section"
+        :title="block.variant === 'care' ? 'Почему нас выбирают' : undefined"
         :compact="block.variant !== 'care'"
         :items="block.variant === 'care' ? CARE_ITEMS : DEFAULT_ADVANTAGES"
+          photo="/images/media/diagnostics-hero-v2.png"
       />
     </template>
-    <BeforeAfter v-else-if="block.type === 'repair_cases'" :cases="(block.items as any) || []" />
-    <Reviews v-else-if="block.type === 'reviews'" :reviews="(block.items as any) || []" />
-    <Promo
+    <DeferredBeforeAfter v-else-if="block.type === 'repair_cases'" class="defer-section" :cases="repairCaseItems(block)" />
+    <DeferredReviews v-else-if="block.type === 'reviews'" class="defer-section" :reviews="(block.items as any) || []" />
+    <DeferredPromo
       v-else-if="block.type === 'cta'"
+      class="defer-section"
       :promos="[{
         title: String(block.title || ''),
         subtitle: String(block.subtitle || ''),
@@ -159,25 +205,49 @@ function stepsOf(block: CmsBlock) {
         active: true,
       }]"
     />
-    <PriceTable v-else-if="block.type === 'price_table'" :catalog-prices="catalogPrices" :service-slug="serviceSlug" :show-all="showAllPrices" />
-    <RepairSteps
+    <DeferredPriceTable
+      v-else-if="block.type === 'price_table'"
+      class="defer-section"
+      :catalog-prices="catalogPrices"
+      :service-slug="serviceSlug"
+      :show-all="Boolean(showAllPrices)"
+    />
+    <DeferredRepairSteps
       v-else-if="block.type === 'text_image' && block.variant === 'steps'"
-      :eyebrow="String(block.eyebrow || 'Профессионально и с прозрачными ценами')"
-      :title="String(block.title || 'Просто оставьте заявку, а мы восстановим вашу технику всего в три этапа!')"
+      class="defer-section"
+      :eyebrow="String(block.eyebrow || '')"
+      :title="String(block.title || 'Как проходит ремонт')"
       :steps="stepsOf(block)"
       :cover-title="String(block.cover_title || 'Решим любые проблемы — от настройки до сложного ремонта')"
       :cover-image="String(block.cover_image || '/images/covers/steps.jpg')"
-      :quote="String(block.quote || 'Мы дорожим доверием каждого клиента. Если Вы уже пользовались нашими услугами, будем очень признательны за пару слов о Вашем опыте. Отправьте Ваш отзыв на service@revive.su или напишите в удобный для Вас мессенджер. Спасибо, что помогаете нам совершенствоваться!')"
+      :quote="String(block.quote || 'Мы дорожим доверием каждого клиента. Если вы уже пользовались нашими услугами, будем очень признательны за пару слов о вашем опыте. Отправьте отзыв на service@revive.su или напишите в удобный для вас мессенджер. Спасибо, что помогаете нам совершенствоваться!')"
     />
-    <About
+    <DeferredAbout
       v-else-if="block.type === 'text_image'"
-      :eyebrow="String(block.eyebrow || 'О НАС')"
-      :title="String(block.title || 'REVIVE — это не просто сервисный центр')"
+      class="defer-section"
+      :eyebrow="String(block.eyebrow || 'О мастерской')"
+      :title="String(block.title || 'Ремонтируем технику и объясняем всё по делу')"
       :html="String(block.html || '')"
-      :cover-title="String(block.cover_title || 'Ваши устройства в надежных руках')"
-      :cover-image="String(block.cover_image || '/images/covers/hands.jpg')"
-      :images="(block.images as string[]) || ['/images/covers/about-1.webp', '/images/covers/about-2.png', '/images/covers/about-3.jpg']"
+      :intro="Array.isArray(block.intro) ? block.intro as string[] : []"
+      :approach-title="String(block.approach_title || '') || undefined"
+      :approach="Array.isArray(block.approach) ? block.approach as { title: string; text: string }[] : []"
+      :devices-title="String(block.devices_title || '') || undefined"
+      :devices="Array.isArray(block.devices) ? block.devices as { title: string; text: string; href?: string; parts?: { label: string; href: string }[] }[] : []"
+      :devices-note="String(block.devices_note || '') || undefined"
+      :task-title="String(block.task_title || '') || undefined"
+      :task="String(block.task || '') || undefined"
+      :finale="String(block.finale || 'Диагностика, аккуратный ремонт и понятный процесс от приёма техники до её выдачи.')"
+      :images="aboutImages(block)"
     />
-    <FAQ v-else-if="block.type === 'faq'" :items="faq" />
+    <DeferredB2bHelp
+      v-else-if="block.type === 'b2b'"
+      class="defer-section"
+      :title="String(block.title || '')"
+      :text="String(block.subtitle || block.text || '')"
+      :paragraphs="Array.isArray(block.paragraphs) ? block.paragraphs as string[] : []"
+      :cta-text="String(block.cta_text || 'Для организаций')"
+      :cta-href="String(block.cta_href || '') || undefined"
+    />
+    <DeferredFAQ v-else-if="block.type === 'faq'" class="defer-section" :items="faq" />
   </template>
 </template>

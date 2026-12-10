@@ -6,6 +6,11 @@ const activeCategory = (route.query.category as string) || ''
 
 const { posts } = await usePosts({ limit: 20, category: activeCategory || undefined })
 
+useBreadcrumb([
+  { name: 'Главная', href: '/' },
+  { name: 'Статьи', href: '/articles' },
+])
+
 const categories = [
   { label: 'Все', value: '' },
   { label: 'Ноутбуки', value: 'notebooks' },
@@ -23,17 +28,17 @@ const categoryLabels: Record<string, string> = {
   general: 'Общее',
 }
 
-useHead({
-  title: 'База знаний — REVIVE Service',
-  meta: [
-    { name: 'description', content: 'Полезные статьи о ремонте техники, диагностике и обслуживании. База знаний REVIVE Service, Сургут.' },
-  ],
+usePageSeo({
+  title: 'База знаний — REVIVE',
+  description: 'Полезные статьи о ремонте техники, диагностике и обслуживании. База знаний REVIVE, Сургут.',
+  canonical: '/articles',
 })
 </script>
 
 <template>
   <section class="articles-page">
     <div class="wrap">
+      <Breadcrumbs :items="[{ name: 'Главная', href: '/' }, { name: 'Статьи', href: '/articles' }]" />
       <div class="head">
         <span class="eyebrow">База знаний</span>
         <h1>Полезные <span>статьи</span></h1>

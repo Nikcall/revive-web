@@ -301,7 +301,7 @@ export async function applyServicesPricesSchema(api, token) {
             collection: name,
             action: 'read',
             fields: ['*'],
-            permissions: {},
+            permissions: { is_active: { _eq: true } },
             validation: {},
           }),
         }, token)
@@ -431,6 +431,11 @@ async function seedFixture(api, token, force = false) {
     serviceIds[row.slug] = await ensureBySlug(api, token, 'services', item, {
       category_id: categoryIds[category_slug],
     }, force)
+  }
+
+  if (process.env.CMS_SKIP_PRICE_ITEMS === '1') {
+    console.log('= price_items seed skipped (CMS_SKIP_PRICE_ITEMS=1)')
+    return
   }
 
   for (const row of seed.price_items) {

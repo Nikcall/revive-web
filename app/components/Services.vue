@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { CmsService } from '~/types/cms'
+import { iconSvg } from '~/config/icons'
 
 const ICONS: Record<string, { title: string; icon: string }> = {
-  'remont-kompyuterov': { title: 'КОМПЬЮТЕРЫ', icon: '/images/icons/pc.svg' },
-  'remont-noutbukov': { title: 'НОУТБУКИ', icon: '/images/icons/laptop.svg' },
-  'remont-planshetov': { title: 'ПЛАНШЕТЫ', icon: '/images/icons/tablet.svg' },
-  'remont-smartfonov': { title: 'СМАРТФОНЫ', icon: '/images/icons/phone.svg' },
+  'remont-kompyuterov': { title: 'КОМПЬЮТЕРЫ', icon: 'pc' },
+  'remont-monoblokov': { title: 'МОНОБЛОКИ', icon: 'monoblock' },
+  'remont-noutbukov': { title: 'НОУТБУКИ', icon: 'notebook' },
+  'remont-planshetov': { title: 'ПЛАНШЕТЫ', icon: 'tablet' },
+  'remont-smartfonov': { title: 'СМАРТФОНЫ', icon: 'smartphone' },
 }
 
 const props = defineProps<{ services: CmsService[] }>()
@@ -20,16 +22,29 @@ const catalog = computed(() => {
         diagnostic_price: 0,
         sort: 0,
       } as CmsService))
-  return source.map((item) => {
-    const meta = ICONS[item.slug]
-    return {
-      slug: item.slug,
-      title: meta?.title || item.name,
-      icon: meta?.icon || '/images/icons/pc.svg',
-      from: formatPrice(item.price_from),
-      diagnostic: item.diagnostic_price ? formatPrice(item.diagnostic_price) : 'диагностика бесплатно',
-    }
-  })
+  if (!source.some((item) => item.slug === 'remont-monoblokov')) {
+    source.splice(2, 0, {
+      slug: 'remont-monoblokov',
+      name: 'Моноблоки',
+      price_from: 1490,
+      diagnostic_price: 1490,
+      sort: 2.5,
+    } as CmsService)
+  }
+  return source
+    .filter((item) => ICONS[item.slug] || item.slug === 'remont-monoblokov')
+    .map((item) => {
+      const meta = ICONS[item.slug]
+      return {
+        slug: item.slug,
+        title: meta?.title || item.name,
+        icon: meta?.icon || 'pc',
+        from: 'узнать стоимость',
+        diagnostic: item.diagnostic_price
+          ? `диагностика ${item.diagnostic_price.toLocaleString('ru-RU')} ₽`
+          : 'диагностика 0 ₽ при ремонте',
+      }
+    })
 })
 </script>
 
@@ -39,7 +54,7 @@ const catalog = computed(() => {
       <h2 class="ol">УСЛУГИ</h2>
       <div class="grid">
         <NuxtLink v-for="item in catalog" :key="item.slug" :to="`/${item.slug}`" class="card">
-          <img :src="item.icon" :alt="item.title" width="88" height="88" />
+          <span class="card-icon" aria-hidden="true" v-html="iconSvg(item.icon)" />
           <h3>{{ item.title }}</h3>
           <p class="from">{{ item.from }}</p>
           <p class="diag">{{ item.diagnostic }}</p>
@@ -84,11 +99,16 @@ const catalog = computed(() => {
   border-color: rgba(253, 81, 25, 0.45);
   box-shadow: 0 10px 28px rgba(253, 81, 25, 0.08);
 }
-.card img {
-  width: 88px;
-  height: 88px;
-  object-fit: contain;
+.card-icon {
+  width: 56px;
+  height: 56px;
+  color: var(--brand);
   margin-bottom: 14px;
+}
+.card-icon :deep(svg) {
+  width: 56px;
+  height: 56px;
+  display: block;
 }
 h3 {
   font-size: 20px;

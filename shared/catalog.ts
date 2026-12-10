@@ -96,3 +96,50 @@ export function mapCatalog(services: DirectusService[]): CatalogService[] {
 export function catalogPriceLabel(item: Pick<PriceItem, 'price_type' | 'price_from' | 'price_to' | 'price_fixed'>) {
   return formatPriceItem(item)
 }
+
+export function catalogAmount(item: Pick<PriceItem, 'price_from' | 'price_fixed'>): number | null {
+  const n = item.price_fixed ?? item.price_from
+  return n != null && n > 0 ? n : null
+}
+
+export function isCatalogDiagnostic(item: Pick<CatalogPrice, 'name' | 'group' | 'price_type'>) {
+  const hay = `${item.name} ${item.group || ''}`.toLocaleLowerCase('ru-RU')
+  return item.price_type === 'free' || hay.includes('диагностик')
+}
+
+/** Одна строка на услугу: iPhone-матрица «услуга × поколение» иначе выглядит как дубли с прыгающей ценой. */
+export function collapsePriceVariants(items: CatalogPrice[]): CatalogPrice[] {
+  const map = new Map<string, CatalogPrice>()
+  for (const item of items) {
+    const key = `${item.category_name}::${item.name}`
+    const prev = map.get(key)
+    if (!prev) {
+      map.set(key, item)
+      continue
+    }
+    const nextAmt = catalogAmount(item)
+    const prevAmt = catalogAmount(prev)
+    const ranges = [prev.modelRange, item.modelRange].filter(Boolean)
+    const mixedRange = ranges.length > 1 && ranges[0] !== ranges[1]
+    if (nextAmt == null) continue
+    if (prevAmt == null || nextAmt < prevAmt) {
+      map.set(key, {
+        ...item,
+        sort: prev.sort,
+        modelRange: mixedRange ? '' : (item.modelRange || prev.modelRange),
+        price_type: 'from',
+        price_from: nextAmt,
+        price_fixed: null,
+      })
+    } else if (nextAmt > prevAmt) {
+      map.set(key, {
+        ...prev,
+        modelRange: mixedRange ? '' : prev.modelRange,
+        price_type: 'from',
+        price_from: prevAmt,
+        price_fixed: null,
+      })
+    }
+  }
+  return [...map.values()]
+}

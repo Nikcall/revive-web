@@ -1,0 +1,8 @@
+services:
+  nuxt:
+    image: revive-web:preview-20261007-qr-orange
+    build:
+      context: /home/revive/preview-releases/20261007-qr/source
+      dockerfile: Dockerfile
+      args:
+        NUXT_PUBLIC_SITE_URL: https://preview.revive.su

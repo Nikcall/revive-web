@@ -7,6 +7,8 @@
 <style scoped>
 .qr-shell {
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   background: #fff;
 }
 </style>

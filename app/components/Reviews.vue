@@ -48,12 +48,12 @@ const palettes = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
           <button type="button" :disabled="index >= max" @click="next">→</button>
         </div>
       </div>
-      <p class="sb">Более 500 ремонтов — и каждый клиент доверяет нам снова</p>
+      <p class="sb">Реальные отзывы клиентов о ремонте техники.</p>
       <div class="outer">
         <div class="track" :style="{ transform: `translateX(-${index * (100 / visible)}%)` }">
           <article v-for="(item, i) in allReviews" :key="item.author + i" class="card">
             <div class="stars">★★★★★</div>
-            <p>{{ item.text }}</p>
+            <p><BrandText :text="item.text" /></p>
             <div class="bot">
               <div class="av" :class="palettes[i % palettes.length]">{{ item.author[0] }}</div>
               <div>
@@ -71,9 +71,12 @@ const palettes = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']
 
 <style scoped>
 .rv {
+  position: relative;
+  z-index: 1;
+  margin-top: -2px;
   background: #000;
   color: #fff;
-  padding: 0 0 80px;
+  padding: 2px 0 80px;
   font-family: Nunito, sans-serif;
 }
 .wrap {
@@ -195,6 +198,6 @@ h2 span {
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 16px; }
-  .rv { padding: 0 0 56px; }
+  .rv { padding: 2px 0 56px; }
 }
 </style>

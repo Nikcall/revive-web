@@ -9,6 +9,12 @@ if (!post.value) {
 
 const p = post.value
 
+useBreadcrumb([
+  { name: 'Главная', href: '/' },
+  { name: 'Статьи', href: '/articles' },
+  { name: p.title, href: `/articles/${slug}` },
+])
+
 const categoryLabels: Record<string, string> = {
   notebooks: 'Ноутбуки',
   smartphones: 'Смартфоны',
@@ -17,17 +23,39 @@ const categoryLabels: Record<string, string> = {
   general: 'Общее',
 }
 
-useHead({
-  title: p.seo_title || `${p.title} — REVIVE Service`,
-  meta: [
-    { name: 'description', content: p.seo_description || p.excerpt },
-  ],
+usePageSeo({
+  title: p.seo_title || `${p.title} — REVIVE`,
+  description: p.seo_description || p.excerpt,
+  canonical: `/articles/${slug}`,
+  ogImage: p.cover_image || undefined,
+  ogType: 'article',
+})
+
+const { public: { siteUrl } } = useRuntimeConfig()
+const reqUrl = useRequestURL()
+const baseUrl = (siteUrl && !siteUrl.includes('localhost')) ? siteUrl : `${reqUrl.protocol}//${reqUrl.host}`
+
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: p.title,
+  description: p.seo_description || p.excerpt,
+  image: p.cover_image ? (p.cover_image.startsWith('http') ? p.cover_image : `${baseUrl}${p.cover_image}`) : `${baseUrl}/og.jpg`,
+  datePublished: p.published_at || undefined,
+  author: p.author ? { '@type': 'Person', name: p.author } : { '@type': 'Organization', name: 'REVIVE' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'REVIVE',
+    logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` },
+  },
+  mainEntityOfPage: `${baseUrl}/articles/${slug}`,
 })
 </script>
 
 <template>
   <article v-if="p" class="post-detail">
     <div class="wrap">
+      <Breadcrumbs :items="[{ name: 'Главная', href: '/' }, { name: 'Статьи', href: '/articles' }, { name: p.title, href: `/articles/${slug}` }]" />
       <NuxtLink to="/articles" class="back">&larr; Все статьи</NuxtLink>
 
       <header class="post-head">

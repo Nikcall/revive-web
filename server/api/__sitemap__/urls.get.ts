@@ -7,6 +7,7 @@ const STATIC_ROUTES = [
   '/remont-iphone',
   '/remont-smartfonov',
   '/remont-noutbukov',
+  '/remont-macbook',
   '/remont-planshetov',
   '/remont-kompyuterov',
   '/remont-monoblokov',

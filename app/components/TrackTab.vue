@@ -51,25 +51,7 @@
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
-@media (max-width: 640px) {
-  .track-tab {
-    top: 30%;
-    right: 0;
-    transform: translateY(-50%);
-    padding: 12px 6px;
-    gap: 8px;
-    border-radius: 10px 0 0 10px;
-  }
-  .track-tab:hover {
-    transform: translateY(-50%) translateX(-2px);
-  }
-  .icon {
-    width: 16px;
-    height: 16px;
-  }
-  .label {
-    font-size: 10px;
-    letter-spacing: 0.02em;
-  }
+@media (max-width: 980px) {
+  .track-tab { display: none; }
 }
 </style>

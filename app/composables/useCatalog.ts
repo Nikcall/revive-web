@@ -7,6 +7,11 @@ export async function useCatalog(slug?: string) {
     query: slug ? { slug } : undefined,
   })
   const services = computed(() => data.value?.services || [])
-  const priceItems = computed(() => services.value.flatMap((item) => item.price_items))
+  const priceItems = computed(() =>
+    services.value
+      .flatMap((item) => item.price_items)
+      .slice()
+      .sort((a, b) => (a.sort || 0) - (b.sort || 0)),
+  )
   return { services, priceItems }
 }

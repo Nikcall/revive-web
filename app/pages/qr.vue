@@ -5,9 +5,28 @@ definePageMeta({ layout: 'qr' })
 
 const { content, pageBySlug } = await useCms()
 const page = computed(() => pageBySlug('qr'))
-const links = computed(() => content.value.qr_links || [])
+const linkOrder = ['whatsapp', 'telegram', 'telegram-bot', 'vk', 'max', 'site']
+const links = computed(() => {
+  const settings = content.value.settings
+  const call = settings.phone_href
+    ? [{
+        id: 'phone',
+        label: 'Позвонить',
+        href: settings.phone_href,
+        external: false,
+      } satisfies CmsQrLink]
+    : []
+  const rest = (content.value.qr_links || []).filter((link) => link.id !== 'phone')
+  const ranked = [
+    ...linkOrder.flatMap((id) => rest.filter((link) => link.id === id)),
+    ...rest.filter((link) => !linkOrder.includes(link.id)),
+  ]
+  return [...call, ...ranked]
+})
 const hub = computed(() => (page.value?.blocks || []).find((b) => b.type === 'qr_hub'))
 const route = useRoute()
+const displayTitle = computed(() => String(hub.value?.heading || 'Связаться с REVIVE'))
+const displayIntro = computed(() => String(hub.value?.intro || 'Выберите удобный способ связи. Подскажем по ремонту техники и стоимости работ.'))
 
 if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Страница не найдена' })
@@ -29,6 +48,8 @@ function queryVal(key: string) {
 }
 
 function hrefFor(link: CmsQrLink) {
+  if (/^(https?:|tel:|mailto:)/i.test(link.href)) return link.href
+
   const utm: Record<string, string> = {}
   for (const key of UTM_KEYS) {
     const fromPage = queryVal(key)
@@ -44,104 +65,255 @@ function hrefFor(link: CmsQrLink) {
   return `${url.pathname}${url.search}`
 }
 
+function iconFor(link: CmsQrLink) {
+  if (link.id === 'telegram-bot') return 'telegram'
+  if (link.id === 'phone') return 'phone'
+  if (['telegram', 'whatsapp', 'vk', 'max'].includes(link.id)) return link.id
+  return ''
+}
+
+function hintFor(link: CmsQrLink) {
+  if (link.id === 'phone') return content.value.settings.phone || 'Городской номер'
+  const hints: Record<string, string> = {
+    site: 'Услуги, цены и заявка',
+    telegram: 'Написать мастеру',
+    'telegram-bot': 'Быстрый ответ в боте',
+    vk: 'Сообщения сообщества',
+    whatsapp: 'Открыть чат',
+    max: 'Написать в мессенджере',
+  }
+  return hints[link.id] || 'Открыть ссылку'
+}
+
 </script>
 
 <template>
   <main v-if="page" class="qr">
-    <img
-      class="logo"
-      :src="String(hub?.logo || '/images/qr-icon.png')"
-      :alt="content.settings.site_name"
-      width="120"
-      height="120"
-    />
-    <h1>
-      <span v-for="(line, i) in page.h1.split('\n')" :key="i">{{ line }}</span>
-    </h1>
-    <p class="sub"><strong>{{ String(hub?.subtitle || page.seo_description) }}</strong></p>
-    <nav class="btns" aria-label="QR-ссылки">
-      <a
-        v-for="link in links"
-        :key="link.id"
-        class="btn"
-        :href="hrefFor(link)"
-        :target="link.external ? '_blank' : undefined"
-        :rel="link.external ? 'nofollow noopener' : undefined"
-      >{{ link.label }}</a>
-    </nav>
-    <p class="tag">{{ String(hub?.tagline || 'REVIVE: вернём технику к жизни!') }}</p>
+    <div class="qr-content">
+      <header class="qr-brand">
+        <img
+          class="logo"
+          :src="String(hub?.logo || '/images/qr-icon.png')"
+          :alt="content.settings.site_name"
+          width="120"
+          height="120"
+        />
+        <span>Сервисный центр<br />Сургут</span>
+      </header>
+
+      <section class="qr-copy">
+        <p class="eyebrow">Ремонт техники в Сургуте</p>
+        <h1><BrandText :text="displayTitle" /></h1>
+        <p class="sub">{{ displayIntro }}</p>
+      </section>
+
+      <nav class="qr-links" aria-label="Способы связи с REVIVE">
+        <a
+          v-for="link in links"
+          :key="link.id"
+          :class="['qr-link', `qr-link--${link.id}`]"
+          :href="hrefFor(link)"
+          :target="link.external ? '_blank' : undefined"
+          :rel="link.external ? 'nofollow noopener' : undefined"
+        >
+          <span class="link-icon" aria-hidden="true">
+            <SocialIcon v-if="iconFor(link)" :name="iconFor(link)" variant="glyph" />
+            <svg v-else viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3.5 12h17M12 3c2.3 2.5 3.5 5.5 3.5 9S14.3 18.5 12 21M12 3C9.7 5.5 8.5 8.5 8.5 12s1.2 6.5 3.5 9" />
+            </svg>
+          </span>
+          <span class="link-copy">
+            <strong>{{ link.label }}</strong>
+            <small>{{ hintFor(link) }}</small>
+          </span>
+          <svg class="link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </a>
+      </nav>
+
+      <p class="qr-footnote">REVIVE · ремонт техники в Сургуте</p>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .qr {
   min-height: 100vh;
+  padding: 40px 24px 30px;
+  background: #f7f7f5;
+  color: #0c0c0c;
+}
+.qr-content {
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.qr-brand {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 48px 24px 40px;
-  background: #fff;
-  color: #000;
+  justify-content: space-between;
+  gap: 20px;
 }
 .logo {
-  width: 120px;
-  height: 120px;
+  width: 86px;
+  height: 86px;
   object-fit: contain;
-  border-radius: 28px;
+}
+.qr-brand > span {
+  color: #656565;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-align: right;
+  text-transform: uppercase;
+}
+.qr-copy {
+  padding: 34px 0 28px;
+}
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 h1 {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.35;
-  margin: 20px 0 10px;
-  max-width: 520px;
+  margin: 0;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 900;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
 }
-h1 span {
-  display: block;
+h1 :deep(.brand-re) {
+  color: var(--brand);
 }
 .sub {
-  font-size: 16px;
-  max-width: 520px;
-  margin-bottom: 28px;
-  line-height: 1.5;
+  max-width: 470px;
+  margin: 14px 0 0;
+  color: #5f5f5f;
+  font-size: 15px;
+  line-height: 1.6;
 }
-.btns {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  width: min(420px, 100%);
+.qr-links {
+  display: grid;
+  gap: 9px;
 }
-.btn {
-  display: flex;
+.qr-link {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 20px;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 280px;
-  min-height: 48px;
-  padding: 12px 28px;
-  border-radius: 30px;
+  gap: 17px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px 18px;
+  border: 1px solid #e4e4e1;
+  border-radius: 13px;
+  background: #fff;
+  color: #101010;
+  text-align: left;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.qr-link:hover,
+.qr-link:focus-visible,
+.qr-link:active {
+  transform: translateY(-2px);
+  border-color: var(--brand);
   background: var(--brand);
-  color: #fff !important;
-  font-weight: 600;
-  font-size: 16px;
-  transition: background-color 0.2s;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(253, 81, 25, 0.18);
 }
-.btn:hover {
-  background: #000;
+.qr-link:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
 }
-.tag {
-  margin-top: 28px;
-  font-size: 14px;
-  color: #808080;
+.qr-link--phone {
+  min-height: 78px;
+  margin-bottom: 5px;
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+.link-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.link-icon :deep(.si),
+.link-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.link-icon svg {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.link-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.link-copy strong {
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.3;
+}
+.link-copy small {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.qr-link--phone .link-copy small {
+  color: #bdbdbd;
+}
+.qr-link:hover .link-copy small,
+.qr-link:focus-visible .link-copy small,
+.qr-link:active .link-copy small {
+  color: rgba(255, 255, 255, 0.9);
+}
+.link-arrow {
+  width: 20px;
+  height: 20px;
+  color: #8b8b8b;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qr-link--phone .link-arrow {
+  color: #fff;
+}
+.qr-link:hover .link-arrow,
+.qr-link:focus-visible .link-arrow,
+.qr-link:active .link-arrow {
+  color: #fff;
+}
+.qr-link--site {
+  margin-top: 9px;
+  background: transparent;
+}
+.qr-footnote {
+  margin: 28px 0 0;
+  color: #999;
+  font-size: 11px;
+  text-align: center;
 }
 @media (max-width: 480px) {
-  .qr { padding: 32px 16px 28px; }
-  .logo { width: 96px; height: 96px; border-radius: 22px; }
-  h1 { font-size: 20px; margin: 16px 0 8px; }
-  .sub { font-size: 14px; margin-bottom: 20px; }
-  .btn { max-width: 240px; font-size: 15px; padding: 10px 20px; min-height: 44px; }
+  .qr { padding: 22px 16px 26px; }
+  .logo { width: 72px; height: 72px; }
+  .qr-copy { padding: 27px 0 23px; }
+  h1 { font-size: 35px; }
+  .sub { font-size: 14px; }
+  .qr-link { min-height: 66px; padding: 11px 15px; }
+  .qr-link--phone { min-height: 73px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-link { transition: none; }
+  .qr-link:hover { transform: none; }
 }
 </style>

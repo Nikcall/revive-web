@@ -16,6 +16,7 @@ function queryVal(query: Record<string, unknown>, key: string) {
 
 function readStored(): AttributionSnapshot {
   if (!import.meta.client) return { ...EMPTY_ATTRIBUTION }
+  if (!hasAnalyticsConsent()) return { ...EMPTY_ATTRIBUTION }
   try {
     const fromStorage = sessionStorage.getItem(ATTR_STORAGE)
     if (fromStorage) return { ...EMPTY_ATTRIBUTION, ...JSON.parse(fromStorage) }
@@ -33,8 +34,13 @@ function readStored(): AttributionSnapshot {
   return { ...EMPTY_ATTRIBUTION }
 }
 
+function hasAnalyticsConsent() {
+  return import.meta.client && document.cookie.split(';').some((part) =>
+    part.trim() === 'revive_cookie_consent=accepted')
+}
+
 function persist(next: AttributionSnapshot) {
-  if (!import.meta.client) return
+  if (!hasAnalyticsConsent()) return
   const json = JSON.stringify(next)
   try {
     sessionStorage.setItem(ATTR_STORAGE, json)

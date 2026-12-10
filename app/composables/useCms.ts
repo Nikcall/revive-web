@@ -1,4 +1,5 @@
-import type { CmsContent, CmsPage, CmsPrice, CmsQrLink, CmsService } from '~/types/cms'
+import type { CmsContent, CmsFaq, CmsPage, CmsPrice, CmsQrLink, CmsService, CmsSettings } from '~/types/cms'
+import { pickLiveString, SITE_CONTACT_KEYS, type SiteMedia } from '#shared/cms-media'
 import fallbackJson from '../../cms/seed/content.json'
 import extraJson from '../../cms/seed/extra.json'
 
@@ -55,11 +56,35 @@ export function pricesForService(prices: CmsPrice[], slug?: string) {
   return active.filter((p) => priceSlug(p) === slug)
 }
 
-export async function useCms() {
-  // Остальной контент пока из seed. Цены услуг — /api/catalog → Directus price_items.
-  const { data } = await useAsyncData('cms', async (): Promise<CmsContent> => fallback)
+function overlaySettings(base: CmsSettings, live?: SiteMedia | null): CmsSettings {
+  if (!live) return base
+  const next = { ...base }
+  for (const key of SITE_CONTACT_KEYS) {
+    const value = pickLiveString(live[key])
+    if (value) (next as Record<string, string>)[key] = value
+  }
+  // В CMS ещё записан мобильный. Звонок на сайте только на городской.
+  next.phone = base.phone
+  next.phone_href = base.phone_href
+  next.secondary_phone = ''
+  next.secondary_phone_href = ''
+  return next
+}
 
-  const content = computed(() => data.value || fallback)
+export async function useCms() {
+  const liveReq = useFetch<{ data?: SiteMedia }>('/api/site-settings', { key: 'site-settings' })
+  const faqReq = useFetch<{ data?: CmsFaq[] }>('/api/faq', { key: 'cms-faq' })
+  const { data: live } = await liveReq
+  const { data: faqLive } = await faqReq
+
+  const content = computed<CmsContent>(() => {
+    const faq = faqLive.value?.data
+    return {
+      ...fallback,
+      settings: overlaySettings(fallback.settings, live.value?.data),
+      faq: faq?.length ? faq : fallback.faq,
+    }
+  })
 
   function pageBySlug(slug: string) {
     return content.value.pages.find((p) => p.slug === slug)

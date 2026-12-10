@@ -34,6 +34,23 @@ npm run dev
 
 Сайт открывается и без Directus — тогда берётся `cms/seed/content.json`.
 
+## Что править в CMS
+
+После `npm run cms:bootstrap` (или `npm run cms:media`) сайт читает Directus. Пустое поле не ломает страницу — берётся значение с сайта.
+
+| Где в CMS | Что меняет на сайте |
+| --- | --- |
+| Content → Site Settings → телефон, адрес, часы, почта, мессенджеры, юр. данные | Шапка, подвал, контакты, заявка |
+| Site Settings → Logo / Hero image / Workshop 1–3 | Логотип, фото на главной, мастерская |
+| Content → FAQ | Вопросы на главной и в прайсе |
+| Content → Services → Photo | Фото на странице услуги |
+| Content → Cases, Published + Featured, фото До/После | Слайдер на главной и раздел `/cases` |
+| Content → Posts, Published | Раздел `/articles` |
+
+Меню и тексты лендингов пока в файлах сайта — в Directus они не источник, чтобы не затереть структуру. Файлы картинок отдаются через `/api/cms-assets/…`.
+
+Для первичного наполнения статей задайте `DIRECTUS_URL`, `DIRECTUS_ADMIN_EMAIL` и `DIRECTUS_ADMIN_PASSWORD` (скрипт читает локальный `.env`) и запустите `npm run cms:posts:seed`. Заготовки создаются как черновики и не индексируются; после вычитки опубликуйте их со статусом `Published` в Directus. Sitemap автоматически включает опубликованные статьи и кейсы.
+
 ## Фундамент CMS: Hero из Directus
 
 Singleton `site_settings` (чтение Public, без create/update/delete снаружи):

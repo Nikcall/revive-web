@@ -20,11 +20,10 @@ type CaseItem = {
   status: string
 }
 
-function resolveUrl(base: string, val: string | null | undefined): string {
+function resolveUrl(_base: string, val: string | null | undefined): string {
   if (!val) return ''
   if (val.startsWith('http') || val.startsWith('/')) return val
-  // Directus file UUID → /assets/{uuid}
-  return `${base}/assets/${val}?key=cover-large`
+  return `/api/cms-assets/${val}`
 }
 
 function mapCase(item: CaseItem, base: string) {
@@ -63,7 +62,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     if (slug) {
-      const body = await $fetch<DirectusResponse<CaseItem>>(`${base}/items/cases`, {
+      const body = await $fetch<DirectusResponse<CaseItem[]>>(`${base}/items/cases`, {
         params: {
           filter: { slug, status: 'published' },
           limit: 1,

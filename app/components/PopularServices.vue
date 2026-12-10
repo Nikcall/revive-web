@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import type { CatalogPrice } from '#shared/catalog'
+import { catalogPriceLabel } from '#shared/catalog'
+
 const props = defineProps<{
   slug?: string
+  catalogPrices?: CatalogPrice[]
 }>()
+const { reachGoal } = useAnalytics()
 
 interface PopularItem {
   name: string
@@ -20,7 +25,7 @@ const POPULAR: Record<string, PopularItem[]> = {
     { name: 'Компонентный ремонт', price: 'от 6 900 ₽' },
   ],
   'remont-smartfonov': [
-    { name: 'Диагностика смартфона', price: 'Бесплатно' },
+    { name: 'Диагностика смартфона', price: '0 ₽ при ремонте' },
     { name: 'Замена дисплейного модуля', price: 'от 1 990 ₽' },
     { name: 'Замена аккумулятора', price: 'от 1 490 ₽' },
     { name: 'Ремонт разъёма зарядки', price: 'от 1 990 ₽' },
@@ -31,8 +36,43 @@ const POPULAR: Record<string, PopularItem[]> = {
     { name: 'Компонентный ремонт материнской платы', price: 'от 5 900 ₽' },
     { name: 'Перенос данных на другое устройство', price: 'от 1 490 ₽' },
   ],
+  'remont-ipad': [
+    { name: 'Диагностика без разборки', price: '0 ₽ при ремонте' },
+    { name: 'Замена тачскрина', price: 'от 3 990 ₽' },
+    { name: 'Замена LCD / дисплейного модуля', price: 'от 5 990 ₽' },
+    { name: 'Замена аккумулятора', price: 'от 4 490 ₽' },
+    { name: 'Ремонт USB-C / Lightning', price: 'от 4 990 ₽' },
+  ],
+  'remont-imac': [
+    { name: 'Диагностика iMac', price: '2 490 ₽' },
+    { name: 'Установка / замена HDD / SSD', price: 'от 2 990 ₽' },
+    { name: 'Замена стекла / дисплейного модуля', price: 'от 6 900 ₽' },
+    { name: 'Компонентный ремонт материнской платы', price: 'от 5 900 ₽' },
+    { name: 'Профилактика охлаждения', price: 'от 3 490 ₽' },
+  ],
+  'ustanovka-po': [
+    { name: 'Установка и настройка Windows 10/11', price: '2 490 ₽' },
+    { name: 'Установка Windows с сохранением пользовательских данных', price: '3 490 ₽' },
+    { name: 'Сброс пароля Windows', price: '1 990 ₽' },
+    { name: 'Настройка / переустановка macOS', price: 'от 3 490 ₽' },
+    { name: 'Комплексная настройка компьютера «под ключ»', price: 'от 4 490 ₽' },
+  ],
+  'dopolnitelnye-uslugi': [
+    { name: 'Забор и доставка техники по Сургуту', price: 'по согласованию' },
+    { name: 'Копирование данных с исправного накопителя', price: 'от 1 490 ₽' },
+    { name: 'Логическое восстановление удалённых / повреждённых данных', price: 'от 3 490 ₽' },
+    { name: 'Настройка Wi-Fi сети и роутера', price: 'от 1 490 ₽' },
+    { name: 'Чистка + замена термопасты / термопрокладок', price: 'от 2 490 ₽' },
+  ],
+  'remont-monoblokov': [
+    { name: 'Диагностика без полной разборки', price: '1 490 ₽' },
+    { name: 'Замена HDD / SSD', price: 'от 1 490 ₽' },
+    { name: 'Замена LCD матрицы', price: 'от 3 990 ₽' },
+    { name: 'Компонентный ремонт платы', price: 'от 5 900 ₽' },
+    { name: 'Профилактика охлаждения', price: 'от 2 490 ₽' },
+  ],
   'remont-planshetov': [
-    { name: 'Диагностика планшета', price: 'Бесплатно' },
+    { name: 'Диагностика планшета', price: '0 ₽ при ремонте' },
     { name: 'Замена аккумулятора', price: 'от 1 490 ₽' },
     { name: 'Ремонт разъёма зарядки', price: 'от 2 490 ₽' },
     { name: 'Замена дисплейного модуля', price: 'от 3 490 ₽' },
@@ -42,7 +82,7 @@ const POPULAR: Record<string, PopularItem[]> = {
     { name: 'Компонентный ремонт материнской платы', price: 'от 5 900 ₽' },
   ],
   'remont-noutbukov': [
-    { name: 'Диагностика ноутбука', price: 'Бесплатно' },
+    { name: 'Диагностика ноутбука', price: '0 ₽ при ремонте' },
     { name: 'Чистка и обслуживание офисного ноутбука', price: 'от 2 900 ₽' },
     { name: 'Замена накопителя HDD / SSD', price: 'от 1 490 ₽' },
     { name: 'Замена матрицы', price: 'от 2 990 ₽' },
@@ -54,7 +94,7 @@ const POPULAR: Record<string, PopularItem[]> = {
     { name: 'Компонентный ремонт материнской платы', price: 'от 6 900 ₽' },
   ],
   'remont-kompyuterov': [
-    { name: 'Диагностика системного блока', price: 'Бесплатно' },
+    { name: 'Диагностика системного блока', price: '0 ₽ при ремонте' },
     { name: 'Комплексная чистка ПК', price: 'от 1 990 ₽' },
     { name: 'Замена / установка SSD, HDD или RAM', price: 'от 990 ₽' },
     { name: 'Замена блока питания', price: 'от 1 490 ₽' },
@@ -65,21 +105,49 @@ const POPULAR: Record<string, PopularItem[]> = {
     { name: 'Сборка домашнего / офисного ПК', price: 'от 4 990 ₽' },
     { name: 'Сборка игрового ПК', price: 'от 7 990 ₽' },
   ],
-  'remont-monorolikov': [
-    { name: 'Диагностика моноблока', price: 'от 1 490 ₽' },
-    { name: 'Замена SSD / HDD', price: 'от 1 490 ₽' },
-    { name: 'Установка / увеличение оперативной памяти', price: 'от 1 190 ₽' },
-    { name: 'Комплексное обслуживание системы охлаждения', price: 'от 2 490 ₽' },
-    { name: 'Замена матрицы', price: 'от 3 990 ₽' },
-    { name: 'Замена блока питания', price: 'от 3 490 ₽' },
-    { name: 'Ремонт подсветки', price: 'от 4 990 ₽' },
-    { name: 'Компонентный ремонт материнской платы', price: 'от 5 900 ₽' },
-  ],
 }
 
 const popularItems = computed<PopularItem[]>(() => {
-  return POPULAR[props.slug || ''] || []
+  const names = POPULAR[props.slug || ''] || []
+  const category = DEVICE_CATEGORIES[props.slug || '']
+  const catalog = (props.catalogPrices || []).filter((item) => !category || item.category_name === category)
+  return names.flatMap((item) => {
+    const match = catalog.find((price) =>
+      price.name === item.name
+      || price.name.includes(item.name)
+      || item.name.includes(price.name),
+    )
+    if (!match || /диагностик/i.test(match.name)) return []
+    return [{
+      ...item,
+      name: match.name,
+      price: catalogPriceLabel(match),
+    }]
+  })
 })
+
+const DEVICE_CATEGORIES: Record<string, string> = {
+  'remont-noutbukov': 'Ноутбуки',
+  'remont-planshetov': 'Планшеты Android',
+  'remont-smartfonov': 'Смартфоны (Samsung, Xiaomi, Android)',
+  'remont-kompyuterov': 'Системные блоки / ПК',
+  'remont-monoblokov': 'Моноблоки',
+  'remont-iphone': 'iPhone',
+  'remont-ipad': 'iPad',
+  'remont-imac': 'iMac',
+  'ustanovka-po': 'ПО / Windows / macOS',
+  'dopolnitelnye-uslugi': 'Дополнительные услуги',
+}
+
+const route = useRoute()
+
+function orderLink(item: PopularItem) {
+  const query = new URLSearchParams({
+    lead_device: DEVICE_CATEGORIES[props.slug || ''] || '',
+    lead_service_name: item.name,
+  })
+  return `${route.path}?${query.toString()}#order`
+}
 </script>
 
 <template>
@@ -96,13 +164,12 @@ const popularItems = computed<PopularItem[]>(() => {
           <div class="card-meta">
             <span class="meta">Гарантия до 6 мес.</span>
           </div>
-          <NuxtLink v-if="item.ctaLink" :to="item.ctaLink" class="card-cta cta-link">{{ item.ctaText || 'Подробнее' }}</NuxtLink>
-          <a v-else class="card-cta" href="#order">Заказать</a>
+          <NuxtLink v-if="item.ctaLink" :to="item.ctaLink" class="card-cta cta-link" @click="reachGoal('popular_service_click', { service: item.name })">{{ item.ctaText || 'Подробнее' }}</NuxtLink>
+          <NuxtLink v-else class="card-cta" :to="orderLink(item)" @click="reachGoal('popular_service_click', { service: item.name })">Оставить заявку на услугу</NuxtLink>
         </div>
       </div>
       <NuxtLink to="/prices" class="all-link">
-        Посмотреть все цены
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+        Смотреть все цены →
       </NuxtLink>
       <p class="note">Цены указаны за работу. Стоимость запчастей и комплектующих рассчитывается отдельно.</p>
     </div>

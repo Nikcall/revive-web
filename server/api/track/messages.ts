@@ -1,13 +1,14 @@
 /**
  * Server proxy: /api/track/messages
- * GET — fetch messages by token, POST — send message by token.
+ * Lookup sessions use a short-lived access header; existing personal links keep token support.
  */
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const token = String(query.token || '').trim()
+  const lookupAccess = String(getHeader(event, 'x-revive-track-access') || '').trim()
 
-  if (!token) {
-    throw createError({ statusCode: 400, statusMessage: 'Укажите токен' })
+  if (!token && !lookupAccess) {
+    throw createError({ statusCode: 400, statusMessage: 'Нет доступа к заявке' })
   }
 
   const config = useRuntimeConfig()
@@ -23,7 +24,7 @@ export default defineEventHandler(async (event) => {
     if (method === 'GET') {
       return await $fetch(`${crmUrl}/api/public/order/messages`, {
         method: 'GET',
-        params: { token },
+        ...(lookupAccess ? { headers: { 'x-revive-track-access': lookupAccess } } : { params: { token } }),
         timeout: 10000,
       })
     }
@@ -40,7 +41,7 @@ export default defineEventHandler(async (event) => {
 
     return await $fetch(`${crmUrl}/api/public/order/messages`, {
       method: 'POST',
-      params: { token },
+      ...(lookupAccess ? { headers: { 'x-revive-track-access': lookupAccess } } : { params: { token } }),
       body: { text },
       timeout: 10000,
     })
@@ -49,7 +50,7 @@ export default defineEventHandler(async (event) => {
     const status = err?.response?.status || err?.statusCode || 502
     const errBody = err?.response?._data || err?.data
     throw createError({
-      statusCode: status === 404 ? 404 : 502,
+      statusCode: [400, 401, 403, 404, 429].includes(status) ? status : 502,
       statusMessage: errBody?.error || 'Ошибка сервера',
     })
   }

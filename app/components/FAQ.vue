@@ -2,27 +2,24 @@
 import type { CmsFaq } from '~/types/cms'
 
 defineProps<{ items: CmsFaq[] }>()
-const open = ref<number | null>(0)
+const open = ref<number | null>(null)
 </script>
 
 <template>
   <section class="faq" id="faq">
     <div class="wrap">
-      <h2>Часто задаваемые вопросы</h2>
-      <p class="lead">Мы собрали самые популярные вопросы наших клиентов, чтобы Вам было проще</p>
+      <h2>Частые вопросы</h2>
+      <p class="lead">Коротко отвечаем на вопросы о диагностике, ремонте, оплате и гарантии.</p>
       <div class="list">
         <article v-for="(item, i) in items" :key="item.question">
-          <button type="button" @click="open = open === i ? null : i">
-            <span class="q">
-              <em>Вы:</em>
-              {{ item.question }}
-            </span>
-            <span class="plus">{{ open === i ? '−' : '+' }}</span>
+          <button type="button" :aria-expanded="open === i" @click="open = open === i ? null : i">
+            <span class="q">{{ item.question }}</span>
+            <span class="plus" aria-hidden="true">{{ open === i ? '−' : '+' }}</span>
           </button>
-          <p v-show="open === i">
-            <em>Поддержка:</em>
-            {{ item.answer }}
-          </p>
+          <div v-show="open === i" class="a">
+            <p>{{ item.answer }}</p>
+            <NuxtLink v-if="item.cta_href && item.cta_text" :to="item.cta_href" class="cta">{{ item.cta_text }} →</NuxtLink>
+          </div>
         </article>
       </div>
     </div>
@@ -41,6 +38,7 @@ h2 {
 .lead {
   color: var(--dim);
   margin-bottom: 28px;
+  max-width: 560px;
 }
 .list {
   display: flex;
@@ -63,36 +61,37 @@ button {
   font-weight: 600;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   cursor: pointer;
 }
-.q {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-em {
-  font-style: normal;
-  color: var(--brand);
-  font-weight: 700;
-}
+.q { flex: 1; }
 .plus {
   color: var(--brand);
   font-size: 22px;
   line-height: 1;
+  flex-shrink: 0;
 }
-p {
+.a {
   padding: 0 20px 18px;
+}
+.a p {
   color: #444;
   line-height: 1.6;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  margin: 0;
 }
+.cta {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 14px;
+}
+.cta:hover { opacity: 0.8; }
 @media (max-width: 480px) {
   .faq { padding: 56px 0; }
   button { padding: 16px; font-size: 15px; }
-  p { padding: 0 16px 14px; font-size: 15px; }
+  .a { padding: 0 16px 14px; font-size: 15px; }
 }
 @media (max-width: 880px) {
   .faq { padding: 72px 0; }

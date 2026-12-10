@@ -15,26 +15,21 @@ const list = computed(() => props.steps || [])
 
 <template>
   <section class="steps-wrap">
-    <div
-      v-if="coverTitle"
-      class="cover"
-      :style="{ backgroundImage: `url(${coverImage || '/images/covers/steps.jpg'})` }"
-    >
-      <div class="veil" />
-      <p>{{ coverTitle }}</p>
-    </div>
     <div class="steps">
       <div class="wrap">
         <p v-if="eyebrow" class="ol">{{ eyebrow }}</p>
-        <h2>{{ title }}</h2>
+        <h2><BrandText :text="title || ''" /></h2>
         <ol>
-          <li v-for="step in list" :key="step.title">
-            <img v-if="step.icon" :src="step.icon" alt="" width="72" height="72" />
+          <li v-for="(step, index) in list" :key="step.title">
+            <span class="num">{{ String(index + 1).padStart(2, '0') }}</span>
             <h3>{{ step.title }}</h3>
             <p>{{ step.text }}</p>
           </li>
         </ol>
-        <a class="btn-fill" href="#order">ОСТАВИТЬ ЗАЯВКУ</a>
+        <div class="cta">
+          <a class="btn-fill" href="#order">Оставить заявку</a>
+          <p class="cta-note">Свяжемся с вами и уточним детали.</p>
+        </div>
       </div>
     </div>
     <div v-if="quote" class="quote">
@@ -85,42 +80,72 @@ const list = computed(() => props.steps || [])
   font-size: 13px;
 }
 h2 {
-  font-size: clamp(24px, 4vw, 36px);
+  font-size: clamp(26px, 4vw, 36px);
   max-width: 860px;
   margin: 0 auto 56px;
-  text-transform: uppercase;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 800;
 }
 ol {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
   list-style: none;
   text-align: center;
   margin-bottom: 48px;
 }
-li img {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  margin: 0 auto 16px;
+.cta {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.cta-note {
+  margin: 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+li {
+  position: relative;
+}
+.num {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--brand);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 h3 {
-  margin: 0 0 12px;
-  text-transform: uppercase;
-  font-size: 22px;
+  margin: 0 0 10px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
 }
 p {
   color: #333;
   line-height: 1.6;
-  font-size: 16px;
+  font-size: 15px;
 }
 .quote {
-  background: #f5f5f5;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: url('/images/media/reviews-quote-bg.webp') center / cover no-repeat;
   padding: 72px 0;
   text-align: center;
+}
+.quote::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.76);
+}
+.quote .wrap {
+  position: relative;
+  z-index: 1;
 }
 .quote p {
   max-width: 760px;
@@ -129,10 +154,26 @@ p {
   line-height: 1.65;
   color: #222;
 }
+@media (min-width: 1025px) {
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: calc(50% + 32px);
+    width: calc(100% - 64px);
+    height: 1px;
+    background: var(--border);
+  }
+}
+@media (max-width: 1024px) {
+  ol { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+}
 @media (max-width: 880px) {
-  ol { grid-template-columns: 1fr; }
   .cover { background-attachment: scroll; min-height: 36vh; }
   .steps { padding: 64px 0 48px; }
+}
+@media (max-width: 580px) {
+  ol { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .steps { padding: 48px 0 32px; }

@@ -23,7 +23,7 @@ function isInternal(href: string) {
   return href.startsWith('/')
 }
 
-const tokenRe = /(https?:\/\/[^\s<]+)|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})|(\+7 \(995\) 243-19-95)/g
+const tokenRe = /(https?:\/\/[^\s<]+)|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})|(\+7[\s(]*\d[\d\s()\-]{8,}\d)/g
 
 function parts(text: string) {
   const out: { t: string; href?: string }[] = []
@@ -40,7 +40,9 @@ function parts(text: string) {
     } else if (email) {
       out.push({ t: email, href: `mailto:${email}` })
     } else if (phone) {
-      out.push({ t: phone, href: 'tel:+79952431995' })
+      const digits = phone.replace(/\D/g, '')
+      const tel = digits.length === 11 && digits.startsWith('8') ? `7${digits.slice(1)}` : digits
+      out.push({ t: phone, href: `tel:+${tel}` })
     } else {
       out.push({ t: full })
     }

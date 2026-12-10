@@ -1,4 +1,4 @@
-export type CmsNavItem = { label: string; href: string; children?: CmsNavItem[] }
+export type CmsNavItem = { label: string; href: string; group?: string; children?: CmsNavItem[] }
 export type CmsAdvantage = { title: string; text: string; icon: string }
 export type CmsPromo = {
   title: string
@@ -32,6 +32,7 @@ export type CmsCase = {
   price_label?: string
   before_url?: string
   after_url?: string
+  href?: string
 }
 export type CmsReview = { author: string; service: string; text: string; rating: number }
 
@@ -68,6 +69,8 @@ export type CmsSettings = {
   header_cta_text: string
   phone: string
   phone_href: string
+  secondary_phone?: string
+  secondary_phone_href?: string
   email: string
   legal_name: string
   inn: string
@@ -80,6 +83,8 @@ export type CmsSettings = {
   vk: string
   max?: string
   cookie_text: string
+  maps_2gis?: string
+  maps_yandex?: string
   nav: CmsNavItem[]
   hero_title?: string
   hero_subtitle?: string
@@ -124,7 +129,7 @@ export type CmsLegalBlock = {
 }
 
 export type CmsBlock = {
-  type: 'hero' | 'service_advantages' | 'price_table' | 'text_image' | 'repair_cases' | 'faq' | 'reviews' | 'cta' | 'legal' | 'qr_hub' | 'device_picker' | 'track_cta' | 'popular_services'
+  type: 'hero' | 'service_advantages' | 'price_table' | 'text_image' | 'repair_cases' | 'faq' | 'reviews' | 'cta' | 'legal' | 'qr_hub' | 'device_picker' | 'track_cta' | 'popular_services' | 'quiz' | 'visit_info'
   visible?: boolean
   [key: string]: unknown
 }
@@ -151,9 +156,13 @@ export type CmsService = {
   price_from: number
   diagnostic_price: number
   warranty: string
+  turnaround?: string
+  problems?: string[]
+  photos?: string[]
   hero_image: string
   seo_title: string
   seo_description: string
+  faq?: { question: string; answer: string; sort: number; cta_text?: string; cta_href?: string }[]
   blocks: CmsBlock[]
   sort: number
 }
@@ -176,6 +185,8 @@ export type CmsFaq = {
   question: string
   answer: string
   sort: number
+  cta_text?: string
+  cta_href?: string
 }
 
 export type CmsPost = {
