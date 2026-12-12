@@ -23,7 +23,7 @@
         "label": "Ремонт",
         "href": "/uslugi",
         "children": [
-          { "label": "Смартфоны", "href": "/remont-smartfonov", "group": "Мобильные" },
+          { "label": "Телефоны и смартфоны", "href": "/remont-smartfonov", "group": "Мобильные" },
           { "label": "iPhone", "href": "/remont-iphone", "group": "Мобильные" },
           { "label": "Планшеты", "href": "/remont-planshetov", "group": "Мобильные" },
           { "label": "iPad", "href": "/remont-ipad", "group": "Мобильные" },

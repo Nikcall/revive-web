@@ -32,7 +32,7 @@ function openAnalyticsSettings() {
         <p class="col-title">Услуги</p>
         <ul>
           <li><NuxtLink to="/uslugi">Все устройства</NuxtLink></li>
-          <li v-for="item in services.slice(0, 6)" :key="item.href">
+          <li v-for="item in services.slice(0, 10)" :key="item.href">
             <NuxtLink :to="item.href">{{ item.label }}</NuxtLink>
           </li>
           <li><NuxtLink to="/prices">Цены</NuxtLink></li>
@@ -56,6 +56,7 @@ function openAnalyticsSettings() {
           <li><a href="/#about">О нас</a></li>
           <li><NuxtLink to="/contacts">Контакты</NuxtLink></li>
           <li><NuxtLink to="/cases">Кейсы</NuxtLink></li>
+          <li><NuxtLink to="/articles">Статьи</NuxtLink></li>
         </ul>
         <p class="place">Сургут</p>
         <p class="meta"><a :href="contacts.phone_href">{{ contacts.phone }}</a> · городской</p>

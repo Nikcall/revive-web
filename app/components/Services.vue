@@ -7,7 +7,7 @@ const ICONS: Record<string, { title: string; icon: string }> = {
   'remont-monoblokov': { title: 'МОНОБЛОКИ', icon: 'monoblock' },
   'remont-noutbukov': { title: 'НОУТБУКИ', icon: 'notebook' },
   'remont-planshetov': { title: 'ПЛАНШЕТЫ', icon: 'tablet' },
-  'remont-smartfonov': { title: 'СМАРТФОНЫ', icon: 'smartphone' },
+  'remont-smartfonov': { title: 'ТЕЛЕФОНЫ И СМАРТФОНЫ', icon: 'smartphone' },
 }
 
 const props = defineProps<{ services: CmsService[] }>()
