@@ -21,6 +21,22 @@ useBreadcrumb([
   { name: 'Главная', href: '/' },
   { name: 'Услуги', href: '/uslugi' },
 ])
+
+const { public: { siteUrl } } = useRuntimeConfig()
+const reqUrl = useRequestURL()
+const baseUrl = (siteUrl && !siteUrl.includes('localhost')) ? siteUrl : `${reqUrl.protocol}//${reqUrl.host}`
+
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Услуги ремонта техники REVIVE в Сургуте',
+  itemListElement: SERVICE_CATALOG.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.title,
+    url: `${baseUrl}${item.href}`,
+  })),
+})
 </script>
 
 <template>

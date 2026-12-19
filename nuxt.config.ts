@@ -104,6 +104,11 @@ export default defineNuxtConfig({
   // Start in Report-Only mode: browsers report violations without blocking
   // any resource. Once preview stays clean, this can be switched to enforced.
   security: {
+    // Встроенный rate limiter nuxt-security считает и внутренние SSR-$fetch
+    // к /api/*, поэтому обычный обход страниц быстро исчерпывает лимит и
+    // выдаёт 429 вместе с устаревшим sitemap. Лимитирование заявок уже есть
+    // в /api/leads и /api/uploads, остальное покрыто nginx/сетевым уровнем.
+    rateLimiter: false,
     nonce: true,
     // Preview is deployed repeatedly while assets can be cached by browsers.
     // Filename/versioned cache isolation is used here instead of SRI so an

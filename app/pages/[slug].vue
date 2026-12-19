@@ -8,6 +8,7 @@ const { content, serviceBySlug } = await useCms()
 const reserved = new Set(['prices', 'contacts', 'api', 'qr', 'privacy', 'oferta', 'return', 'uslugi', 'b2b', 'track'])
 const slug = String(route.params.slug || '')
 const { priceItems } = await useCatalog()
+const { cases } = await useCases({ limit: 50 })
 const pagePrices = computed(() => {
   // Чистка ноутбука — отдельная посадочная страница, а в каталоге её
   // позиции входят в общую категорию «Ноутбуки».
@@ -158,8 +159,6 @@ const related = computed(() => {
       { href: '/remont-macbook', label: 'Ремонт MacBook' },
       { href: '/chistka-noutbuka', label: 'Чистка ноутбука' },
       { href: '/ustanovka-po', label: 'Установка Windows' },
-      { href: '/cases/vivobook-overheat', label: 'Кейс: перегрев ASUS VivoBook' },
-      { href: '/cases/asus-motherboard', label: 'Кейс: ремонт платы ноутбука' },
       { href: '/prices?device=notebook', label: 'Цены на ноутбуки' },
     ],
     'remont-macbook': [
@@ -171,7 +170,6 @@ const related = computed(() => {
     'remont-kompyuterov': [
       { href: '/remont-monoblokov', label: 'Ремонт моноблоков' },
       { href: '/ustanovka-po', label: 'Установка ПО' },
-      { href: '/cases/pc-hdd', label: 'Кейс: замена диска и апгрейд ПК' },
       { href: '/prices?device=pc', label: 'Цены на компьютеры' },
     ],
     'remont-monoblokov': [
@@ -182,19 +180,16 @@ const related = computed(() => {
     'remont-smartfonov': [
       { href: '/remont-iphone', label: 'Ремонт iPhone' },
       { href: '/remont-planshetov', label: 'Ремонт планшетов' },
-      { href: '/cases/samsung-water', label: 'Кейс: Samsung после воды' },
       { href: '/prices?device=smartphone', label: 'Цены на смартфоны' },
     ],
     'remont-planshetov': [
       { href: '/remont-ipad', label: 'Ремонт iPad' },
       { href: '/remont-smartfonov', label: 'Ремонт смартфонов' },
-      { href: '/cases/ipad-battery', label: 'Кейс: замена батареи планшета' },
       { href: '/prices?device=tablet', label: 'Цены на планшеты' },
     ],
     'remont-ipad': [
       { href: '/remont-iphone', label: 'Ремонт iPhone' },
       { href: '/remont-planshetov', label: 'Ремонт планшетов Android' },
-      { href: '/cases/ipad-battery', label: 'Кейс: замена аккумулятора iPad' },
       { href: '/prices?device=ipad', label: 'Цены на iPad' },
     ],
     'remont-imac': [
@@ -215,17 +210,39 @@ const related = computed(() => {
     'remont-iphone': [
       { href: '/remont-smartfonov', label: 'Ремонт телефонов Android' },
       { href: '/remont-ipad', label: 'Ремонт iPad' },
-      { href: '/cases/iphone13-back', label: 'Кейс: ремонт iPhone 13' },
       { href: '/prices?device=iphone', label: 'Цены на iPhone' },
     ],
     'chistka-noutbuka': [
       { href: '/remont-noutbukov', label: 'Ремонт ноутбуков' },
       { href: '/ustanovka-po', label: 'Установка Windows' },
-      { href: '/cases/vivobook-overheat', label: 'Кейс: чистка ASUS VivoBook' },
       { href: '/prices?device=notebook', label: 'Цены на ноутбуки' },
     ],
   }
-  return map[slug] || []
+
+  const termsByDevice: Record<string, string[]> = {
+    notebook: ['ноутбук', 'vivobook', 'thinkpad', 'asus tuf', 'macbook'],
+    macbook: ['macbook'],
+    pc: ['системный блок', 'компьютер', 'gigabyte', 'материнская плата', 'пк'],
+    monoblock: ['моноблок'],
+    smartphone: ['смартфон', 'samsung', 'xiaomi', 'redmi', 'honor', 'huawei'],
+    tablet: ['планшет', 'galaxy tab', 'matepad'],
+    iphone: ['iphone'],
+    ipad: ['ipad'],
+    imac: ['imac'],
+  }
+  const terms = termsByDevice[deviceId.value] || []
+  const matchingCases = cases.value
+    .filter((item) => {
+      const haystack = `${item.title} ${item.device} ${item.tags.join(' ')}`.toLocaleLowerCase('ru-RU')
+      return terms.some((term) => haystack.includes(term))
+    })
+    .slice(0, 2)
+    .map((item) => ({
+      href: `/cases/${item.slug}`,
+      label: `Кейс: ${item.title}`,
+    }))
+
+  return [...(map[slug] || []), ...matchingCases]
 })
 
 const seoScope = computed(() => {
@@ -321,7 +338,7 @@ const seoScope = computed(() => {
             </ul>
           </div>
           <figure :class="['hero-shot', { 'hero-shot--ipad': slug === 'remont-ipad' }]">
-            <img :src="heroShot" :alt="service.name" width="560" height="360" />
+            <img :src="heroShot" :alt="service.h1" width="560" height="360" />
           </figure>
         </div>
       </div>

@@ -68,6 +68,7 @@ export default defineEventHandler(async () => {
           loc: `${base}${section.prefix}/${item.slug}`,
           changefreq: 'monthly',
           priority: 0.6,
+          ...(item.published_at ? { lastmod: item.published_at } : {}),
         })
       }
     } catch (error) {

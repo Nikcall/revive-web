@@ -1,5 +1,7 @@
 import { isProductionSite } from '#shared/site-env'
 
+const NOINDEX_SLUGS = new Set(['privacy', 'oferta', 'return'])
+
 export async function useLegalPage(slug: string) {
   const nuxtApp = useNuxtApp()
   const { pageBySlug } = await useCms()
@@ -16,9 +18,12 @@ export async function useLegalPage(slug: string) {
     const canonicalPath = page.value.canonical || `/${slug}`
     const absoluteCanonical = canonicalPath.startsWith('http') ? canonicalPath : `${fallbackUrl}${canonicalPath}`
 
-    // См. usePageSeo.ts — тот же принцип: noindex запекается в HTML на build
-    // time, чтобы работать и для prerendered страниц (contacts/oferta/privacy/return).
-    const robots = !isProductionSite(siteUrl) ? 'noindex, nofollow' : undefined
+    // Юридические страницы не должны занимать место в выдаче по общим запросам.
+    // noindex запекается в HTML на build time, чтобы работать и для prerendered
+    // страниц (contacts/oferta/privacy/return), где middleware не видит заголовки.
+    const robots = NOINDEX_SLUGS.has(slug) || !isProductionSite(siteUrl)
+      ? 'noindex, nofollow'
+      : undefined
 
     useHead({
       title: page.value.seo_title || page.value.title,

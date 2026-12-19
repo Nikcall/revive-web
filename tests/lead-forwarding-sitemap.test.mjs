@@ -114,7 +114,15 @@ test('sitemap uses the public origin and includes only published article and cas
   const urls = await handler()
   const paths = urls.map(({ loc }) => loc)
   assert.ok(paths.includes('https://revive.su/cases'))
-  assert.ok(paths.includes('https://revive.su/cases/published-case'))
+  assert.equal(
+    JSON.stringify(urls.find(({ loc }) => loc === 'https://revive.su/cases/published-case')),
+    JSON.stringify({
+      loc: 'https://revive.su/cases/published-case',
+      changefreq: 'monthly',
+      priority: 0.6,
+      lastmod: '2026-10-01',
+    }),
+  )
   assert.ok(!paths.includes('https://revive.su/cases/draft-case'))
   assert.ok(!paths.includes('https://revive.su/articles'))
   assert.ok(!paths.includes('https://revive.su/articles/draft-post'))

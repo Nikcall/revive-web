@@ -29,9 +29,10 @@ const categoryLabels: Record<string, string> = {
 }
 
 usePageSeo({
-  title: 'База знаний — REVIVE',
-  description: 'Полезные статьи о ремонте техники, диагностике и обслуживании. База знаний REVIVE, Сургут.',
+  title: 'Статьи о ремонте техники в Сургуте — REVIVE',
+  description: 'Статьи о ремонте ноутбуков, смартфонов и ПК в Сургуте: диагностика, советы и разбор реальных случаев от мастерской REVIVE.',
   canonical: '/articles',
+  robots: activeCategory ? 'noindex, follow' : undefined,
 })
 </script>
 

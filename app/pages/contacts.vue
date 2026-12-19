@@ -15,6 +15,46 @@ useBreadcrumb([
   { name: 'Контакты', href: '/contacts' },
 ])
 
+const { public: { siteUrl } } = useRuntimeConfig()
+const reqUrl = useRequestURL()
+const baseUrl = (siteUrl && !siteUrl.includes('localhost')) ? siteUrl : `${reqUrl.protocol}//${reqUrl.host}`
+
+const set = s.value
+const dailyHours = set.hours.match(/^Ежедневно(?: с)?\s+(\d{2}:\d{2})\s*(?:–|-|до)\s*(\d{2}:\d{2})$/i)
+
+useJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'RepairService',
+  '@id': `${baseUrl}/#business`,
+  name: set.site_name,
+  description: 'Ремонт компьютеров, ноутбуков, смартфонов и планшетов в Сургуте. Стоимость согласуем до начала работ.',
+  url: baseUrl,
+  image: `${baseUrl}/og.jpg`,
+  logo: `${baseUrl}/logo.webp`,
+  telephone: set.phone,
+  email: set.email,
+  priceRange: '₽₽',
+  address: {
+    '@type': 'PostalAddress',
+    ...(set.address ? { streetAddress: set.address } : {}),
+    addressLocality: set.city,
+    addressRegion: 'ХМАО-Югра',
+    addressCountry: 'RU',
+  },
+  // Координаты мастерской берём из карты на главной (WorkshopMap.vue).
+  geo: { '@type': 'GeoCoordinates', latitude: 61.27257, longitude: 73.347182 },
+  areaServed: { '@type': 'City', name: set.city },
+  ...(dailyHours ? {
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: dailyHours[1],
+      closes: dailyHours[2],
+    },
+  } : {}),
+  sameAs: [set.telegram, set.whatsapp, set.vk, set.max, set.maps_2gis, set.maps_yandex].filter(Boolean),
+})
+
 const ways = [
   { title: 'Передать лично', text: 'Свяжитесь с нами — согласуем место и время приёма.' },
   { title: 'Забор и доставка', text: 'Можем забрать технику и вернуть после ремонта по Сургуту.' },
