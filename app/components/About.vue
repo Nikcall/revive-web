@@ -30,7 +30,7 @@ const DEFAULT_DEVICES: DeviceItem[] = [
       { label: 'iPhone', href: '/remont-iphone' },
     ],
     text: 'Дисплеи, аккумуляторы, питание, залитие',
-    image: '/images/media/device-phone-v2.png',
+    image: '/images/media/device-phone-v2.webp',
   },
   {
     title: 'Планшеты и iPad',
@@ -59,7 +59,7 @@ const DEFAULT_DEVICES: DeviceItem[] = [
 ]
 
 const DEVICE_IMAGES = [
-  '/images/media/device-phone-v2.png',
+  '/images/media/device-phone-v2.webp',
   '/images/media/device-tablet-v2.webp',
   '/images/media/device-laptop-v2.webp',
   '/images/media/device-pc-tower-v2.webp',

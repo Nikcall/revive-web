@@ -452,7 +452,7 @@ const seoScope = computed(() => {
             <a class="btn-outline" :href="messengerHref" :target="messengerHref.startsWith('http') ? '_blank' : undefined" rel="nofollow">Написать в мессенджер</a>
           </div>
           <figure class="side-photo">
-            <img src="/images/media/diagnostics-measurement.png" alt="Мастер проверяет плату ноутбука измерительным прибором" width="400" height="240" loading="lazy" decoding="async" />
+            <img src="/images/media/diagnostics-measurement.jpg" alt="Мастер проверяет плату ноутбука измерительным прибором" width="400" height="240" loading="lazy" decoding="async" />
             <figcaption>
               <strong>Диагностика</strong>
               Проверяем устройство и определяем причину неисправности.

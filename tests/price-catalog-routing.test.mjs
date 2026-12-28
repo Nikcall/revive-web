@@ -61,13 +61,13 @@ test('monoblock service opens the monoblock catalog, not smartphones', () => {
   const chip = exports.PRICE_CHIPS.find((item) => item.id === id)
   const tab = exports.DEVICE_TABS.find((item) => item.id === chip?.tab)
   assert.equal(chip?.label, 'Моноблоки')
-  assert.equal(chip?.image, '/images/media/device-pc.png')
+  assert.equal(chip?.image, '/images/media/device-pc.webp')
   assert.ok(tab?.categories.includes('Моноблоки'))
   assert.notEqual(chip?.id, 'smartphone')
 })
 
 test('services page keeps the monoblock card on the pc artwork', () => {
-  assert.match(services, /monoblock:\s*'\/images\/media\/device-pc\.png'/)
+  assert.match(services, /monoblock:\s*'\/images\/media\/device-pc\.webp'/)
 })
 
 test('iMac service opens the iMac catalog, not smartphones', () => {

@@ -14,7 +14,7 @@ withDefaults(defineProps<{
 }>(), {
   title: '',
   lead: 'Понятный ремонт без неожиданных работ и доплат.',
-  photo: '/images/media/diagnostics-hero-v2.png',
+  photo: '/images/media/diagnostics-hero-v2.jpg',
 })
 </script>
 

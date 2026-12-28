@@ -3,13 +3,13 @@ import { SERVICE_CATALOG } from '~/config/devices'
 
 const deviceArt: Record<string, string> = {
   smartphone: '/images/media/device-phone-samsung-v2.webp',
-  iphone: '/images/media/device-iphone.png',
+  iphone: '/images/media/device-iphone.webp',
   tablet: '/images/media/device-tablet-v2.webp',
-  ipad: '/images/media/device-ipad.png',
+  ipad: '/images/media/device-ipad.webp',
   notebook: '/images/media/device-laptop-v2.webp',
-  macbook: '/images/media/device-macbook-v2.png',
+  macbook: '/images/media/device-macbook-v2.webp',
   pc: '/images/media/device-pc-tower-v2.webp',
-  monoblock: '/images/media/device-pc.png',
+  monoblock: '/images/media/device-pc.webp',
 }
 
 usePageSeo({

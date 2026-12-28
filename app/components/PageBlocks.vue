@@ -187,7 +187,7 @@ function stepsOf(block: CmsBlock) {
         :title="block.variant === 'care' ? 'Почему нас выбирают' : undefined"
         :compact="block.variant !== 'care'"
         :items="block.variant === 'care' ? CARE_ITEMS : DEFAULT_ADVANTAGES"
-          photo="/images/media/diagnostics-hero-v2.png"
+          photo="/images/media/diagnostics-hero-v2.jpg"
       />
     </template>
     <DeferredBeforeAfter v-else-if="block.type === 'repair_cases'" class="defer-section" :cases="repairCaseItems(block)" />
