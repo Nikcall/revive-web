@@ -123,5 +123,27 @@
       "revision": "revive-web:web-006-20261228"
     },
     "reviews": []
+  },
+  {
+    "id": "WEB-007",
+    "date": "2026-12-28",
+    "title": "Сжатие оставшихся фотографий мастерской и кейсов",
+    "base": "cd12b26",
+    "paths": [
+      "/articles/iphone-bystro-razryazhaetsya-kogda-menyat-akkumulyator",
+      "/articles/zaliv-noutbuka-ili-telefona-pervye-shagi",
+      "/cases/gigabyte-b450m-post-00",
+      "/cases/iphone-12-mini-face-id",
+      "/remont-planshetov",
+      "/dopolnitelnye-uslugi"
+    ],
+    "changes": "Сжаты по тем же путям (без смены адресов в коде/CMS): images/workshop/phone.jpg 596310->239308; images/workshop/laptop.jpg 518747->148445; images/workshop/about-board-measure.jpg 469239->119878; images/workshop/about-microscope.jpg 318522->130386; images/workshop/about-smartphone-20261007.jpg 263224->190444; images/media/hero-workshop.jpg 257613->75201; images/media/tablet.jpg 253742->81375; images/cases/vivobook-before.webp 463444->141420; images/cases/vivobook-after.webp 452988->139890; images/cases/asus-mb-after.webp 421792->118298; images/cases/iphone13-before.webp 373386->93664; images/cases/asus-mb-before.webp 343946->95484. Итого 4732953->1573793 байт.",
+    "hypothesis": "Снижение веса реальных фотографий кейсов и мастерской улучшит мобильную загрузку страниц статей, кейсов и услуг без смены адресов изображений.",
+    "context": "Аудит ссылочных изображений: оставшиеся файлы 250-596 КБ при размерах 1344-2048px. JPG уменьшены до 1200px q80, WebP кейсов — до 1000px q78. Оригиналы доступны через историю git.",
+    "release": {
+      "date": "2026-12-28",
+      "revision": "revive-web:web-007-20261228"
+    },
+    "reviews": []
   }
 ]
