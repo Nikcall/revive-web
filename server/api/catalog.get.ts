@@ -34,9 +34,9 @@ const CATEGORY_LANDING: Record<string, { slug: string; landing: string; serviceN
     serviceName: 'Ремонт iPad',
   },
   MacBook: {
-    slug: 'remont-noutbukov',
-    landing: '/remont-noutbukov',
-    serviceName: 'Ремонт ноутбуков',
+    slug: 'remont-macbook',
+    landing: '/remont-macbook',
+    serviceName: 'Ремонт MacBook',
   },
   iMac: {
     slug: 'remont-imac',

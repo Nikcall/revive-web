@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "growth": "node scripts/growth.mjs",
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",

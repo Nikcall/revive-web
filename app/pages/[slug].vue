@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { iconSvg } from '~/config/icons'
 import { SLUG_TO_DEVICE_ID } from '~/config/devices'
-import { QUIZ_PROBLEMS } from '~/config/quiz-problems'
 
 const route = useRoute()
 const { content, serviceBySlug } = await useCms()
@@ -20,8 +19,10 @@ const pagePrices = computed(() => {
     return cleaningItems.length ? cleaningItems : notebookItems
   }
 
-  if (slug === 'remont-macbook') {
-    return priceItems.value.filter((item) => item.category_name === 'MacBook' || item.service_slug === slug || item.landing_path === `/${slug}`)
+  // В старом каталоге MacBook и ноутбуки имели общий адрес.
+  if (slug === 'remont-macbook' || slug === 'remont-noutbukov') {
+    const category = slug === 'remont-macbook' ? 'MacBook' : 'Ноутбуки'
+    return priceItems.value.filter(item => item.category_name === category)
   }
 
   return priceItems.value.filter((item) => item.service_slug === slug || item.landing_path === `/${slug}`)
@@ -49,12 +50,14 @@ const defaultBlocks = computed(() => {
   return [...blocks, ...extra]
 })
 
-function openDeviceQuiz(id: string, problemId?: string) {
-  window.dispatchEvent(new CustomEvent('quiz:device', { detail: { device: id, problemId } }))
+const { reachGoal } = useAnalytics()
+const showRepairHelp = slug === 'remont-kompyuterov' || slug === 'remont-noutbukov'
+const contacts = computed(() => content.value.settings)
+function trackHeroContact(channel: string) {
+  reachGoal('contact_click', { channel, service: slug, placement: 'service_hero' })
 }
 
 const deviceId = computed(() => SLUG_TO_DEVICE_ID[slug] || '')
-const problemCards = computed(() => (QUIZ_PROBLEMS[deviceId.value] || []).filter((item) => !item.unknown).slice(0, 5))
 const messengerHref = computed(() => content.value.settings.whatsapp || content.value.settings.telegram || '#order')
 const heroShot = computed(() => {
   const map: Record<string, string> = {
@@ -336,6 +339,15 @@ const seoScope = computed(() => {
                 <strong>Гарантия {{ service.warranty }}</strong>
               </li>
             </ul>
+            <div v-if="showRepairHelp" class="repair-help">
+              <p>Напишите модель и что случилось. Подскажем, с чего начать и как передать технику в Сургуте.</p>
+              <div class="repair-actions">
+                <a v-if="contacts.telegram" class="btn-fill" :href="contacts.telegram" target="_blank" rel="noopener nofollow" @click="trackHeroContact('telegram')">Написать в Telegram</a>
+                <a v-else class="btn-fill" href="#order">Оставить заявку</a>
+                <a v-if="contacts.phone_href" class="btn-outline" :href="contacts.phone_href" @click="trackHeroContact('phone')">Позвонить</a>
+              </div>
+              <NuxtLink to="/contacts">Как передать технику или заказать забор</NuxtLink>
+            </div>
           </div>
           <figure :class="['hero-shot', { 'hero-shot--ipad': slug === 'remont-ipad' }]">
             <img :src="heroShot" :alt="service.h1" width="560" height="360" />
@@ -344,6 +356,7 @@ const seoScope = computed(() => {
       </div>
     </div>
 
+    <ServiceProblems v-if="showRepairHelp" :device="deviceId" />
     <section class="catalog-wrap">
       <div class="wrap catalog-grid">
         <CatalogPrices :items="pagePrices" layout="service" :initial-chip="deviceId" />
@@ -398,19 +411,7 @@ const seoScope = computed(() => {
         <NuxtLink to="/remont-imac" class="brand-note-cta">Перейти к ремонту iMac</NuxtLink>
       </div>
     </section>
-    <section v-if="problemCards.length" class="problems">
-      <div class="wrap">
-        <h2>Частые неисправности</h2>
-        <ul>
-          <li v-for="item in problemCards" :key="item.id">
-            <button type="button" @click="openDeviceQuiz(deviceId, item.id)">
-              <strong>{{ item.label }}</strong>
-              <span>Подберём услугу и ориентир по стоимости</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-    </section>
+    <ServiceProblems v-if="!showRepairHelp" :device="deviceId" />
     <section v-if="seoScope" class="seo-scope">
       <div class="wrap">
         <h2>{{ seoScope.title }}</h2>
@@ -456,6 +457,13 @@ const seoScope = computed(() => {
 <style scoped>
 .page { padding-top: var(--header-h); background: #fff; }
 .hero { padding: 18px 0 12px; }
+.repair-help { margin-top: 20px; font-size: 15px; line-height: 1.5; max-width: 52ch; }
+.repair-help > a { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.repair-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.repair-actions a { min-height: 44px; }
+@media (max-width: 560px) {
+  .repair-actions a { flex: 1 1 auto; padding-inline: 12px; }
+}
 .hero-inner {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -561,33 +569,11 @@ h1 { font-size: clamp(32px, 4.5vw, 46px); margin-bottom: 14px; line-height: 1.12
 .related h2 { font-size: 18px; margin-bottom: 10px; }
 .related ul { display: flex; flex-wrap: wrap; gap: 10px 16px; list-style: none; }
 .related a { font-weight: 700; color: var(--brand); }
-.problems { padding: 28px 0 8px; }
-.problems h2 { font-size: 24px; margin-bottom: 16px; }
-.problems ul {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-}
-.problems button {
-  width: 100%;
-  min-height: 118px;
-  padding: 16px;
-  border: 0;
-  border-radius: 18px;
-  background: #f5f5f5;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.problems strong { display: block; font-size: 15px; margin-bottom: 6px; }
-.problems span { font-size: 13px; color: #777; line-height: 1.4; }
 @media (max-width: 980px) {
   .hero-inner, .catalog-grid, .seo-scope-grid { grid-template-columns: 1fr; }
-  .problems ul { grid-template-columns: 1fr 1fr; }
   .hero-shot img { height: 200px; object-position: center; }
 }
 @media (max-width: 560px) {
-  .hero-meta, .problems ul { grid-template-columns: 1fr; }
+  .hero-meta { grid-template-columns: 1fr; }
 }
 </style>

@@ -9,7 +9,7 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 })
 
-function setup(initialConsent = '') {
+function setup(initialConsent = '', origin = 'https://revive.su') {
   let consent = initialConsent
   let reloads = 0
   const scripts = []
@@ -26,7 +26,7 @@ function setup(initialConsent = '') {
     head: { appendChild: (script) => scripts.push(script) },
   }
   const window = {
-    location: { hostname: 'revive.su', href: 'https://revive.su/', reload: () => { reloads++ } },
+    location: { origin, hostname: new URL(origin).hostname, href: origin + '/', reload: () => { reloads++ } },
     requestIdleCallback: (callback) => callbacks.push(callback),
     addEventListener: (name, callback) => listeners.set(name, callback),
   }
@@ -54,6 +54,16 @@ function setup(initialConsent = '') {
     runIdle() { while (callbacks.length) callbacks.shift()() },
   }
 }
+
+test('non-production origins never load the public counter even with consent', () => {
+  for (const origin of ['http://localhost:3000', 'http://127.0.0.1:5173', 'https://crm.revive.su', 'https://preview.revive.su', 'http://revive.su']) {
+    const site = setup('accepted', origin)
+    site.choose('accepted')
+    site.runIdle()
+    assert.equal(site.scripts.length, 0, origin)
+    assert.equal(site.window.ym, undefined, origin)
+  }
+})
 
 test('no Metrika script, initialization or page hit before consent and after rejection', () => {
   const site = setup()

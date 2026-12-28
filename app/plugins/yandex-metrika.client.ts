@@ -14,10 +14,8 @@ declare global {
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
-  // Preview is used for visual checks and Lighthouse. Do not load third-party
-  // analytics there: it creates noisy network errors on restricted networks
-  // and would distort the measurement without bringing production data value.
-  if (window.location.hostname === 'preview.revive.su') return
+  // Only the public site should contribute to the customer counter.
+  if (window.location.origin !== 'https://revive.su') return
 
   const config = useRuntimeConfig()
 
