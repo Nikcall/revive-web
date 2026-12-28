@@ -25,6 +25,21 @@ const pagePrices = computed(() => {
     return priceItems.value.filter(item => item.category_name === category)
   }
 
+  // WEB-002: новые посадочные страницы собирают релевантные позиции
+  // из существующих категорий прайса, не дублируя строки каталога.
+  const web002Filters: Record<string, { category: string; pattern: RegExp }> = {
+    'remont-materinskoi-platy': { category: 'Системные блоки / ПК', pattern: /(материнской платы|BIOS|BGA|сокет|компонентном)/i },
+    'chistka-kompyutera': { category: 'Системные блоки / ПК', pattern: /(обслуживан|охлаждени|стресс-тест|SMART|термопаст|чистк)/i },
+    'sborka-igrovogo-pk': { category: 'Системные блоки / ПК', pattern: /(сборк|замена|установка|настройка видеокарты)/i },
+    'vyezd-mastera': { category: 'Дополнительные услуги', pattern: /(выезд|забор|доставк|перенос)/i },
+  }
+  const web002Filter = web002Filters[slug]
+  if (web002Filter) {
+    const categoryItems = priceItems.value.filter((item) => item.category_name === web002Filter.category)
+    const matched = categoryItems.filter((item) => web002Filter.pattern.test(`${item.group} ${item.name}`))
+    return matched.length ? matched : categoryItems
+  }
+
   return priceItems.value.filter((item) => item.service_slug === slug || item.landing_path === `/${slug}`)
 })
 
@@ -51,7 +66,10 @@ const defaultBlocks = computed(() => {
 })
 
 const { reachGoal } = useAnalytics()
-const showRepairHelp = slug === 'remont-kompyuterov' || slug === 'remont-noutbukov'
+const showRepairHelp = [
+  'remont-kompyuterov', 'remont-noutbukov',
+  'remont-materinskoi-platy', 'chistka-kompyutera', 'sborka-igrovogo-pk', 'vyezd-mastera',
+].includes(slug)
 const contacts = computed(() => content.value.settings)
 function trackHeroContact(channel: string) {
   reachGoal('contact_click', { channel, service: slug, placement: 'service_hero' })
@@ -73,6 +91,10 @@ const heroShot = computed(() => {
     'remont-imac': '/images/media/monoblock.jpg',
     'ustanovka-po': '/images/media/software.jpg',
     'dopolnitelnye-uslugi': '/images/media/hero-workshop.jpg',
+    'remont-materinskoi-platy': '/images/media/board-repair.jpg',
+    'chistka-kompyutera': '/images/media/maintenance.jpg',
+    'sborka-igrovogo-pk': '/images/media/computer.jpg',
+    'vyezd-mastera': '/images/media/visit-handover-v2.png',
   }
   return map[slug] || service.value.icon || '/images/media/hero-workshop.jpg'
 })
@@ -100,6 +122,20 @@ const crumbItems = computed(() => {
       { name: 'Главная', href: '/' },
       { name: 'Ремонт ноутбуков', href: '/remont-noutbukov' },
       { name: 'Ремонт MacBook', href: '/remont-macbook' },
+    ]
+  }
+  const web002Parents: Record<string, { name: string; href: string }> = {
+    'remont-materinskoi-platy': { name: 'Ремонт компьютеров', href: '/remont-kompyuterov' },
+    'chistka-kompyutera': { name: 'Ремонт компьютеров', href: '/remont-kompyuterov' },
+    'sborka-igrovogo-pk': { name: 'Ремонт компьютеров', href: '/remont-kompyuterov' },
+    'vyezd-mastera': { name: 'Дополнительные услуги', href: '/dopolnitelnye-uslugi' },
+  }
+  const parent = web002Parents[slug]
+  if (parent) {
+    return [
+      { name: 'Главная', href: '/' },
+      parent,
+      { name: service.value.h1.replace(/\s+в Сургуте\.?$/i, ''), href: `/${service.value.slug}` },
     ]
   }
   return [
@@ -171,6 +207,9 @@ const related = computed(() => {
       { href: '/prices?device=macbook', label: 'Цены на MacBook' },
     ],
     'remont-kompyuterov': [
+      { href: '/remont-materinskoi-platy', label: 'Ремонт материнских плат ПК' },
+      { href: '/chistka-kompyutera', label: 'Чистка компьютера от пыли' },
+      { href: '/sborka-igrovogo-pk', label: 'Сборка и апгрейд игрового ПК' },
       { href: '/remont-monoblokov', label: 'Ремонт моноблоков' },
       { href: '/ustanovka-po', label: 'Установка ПО' },
       { href: '/prices?device=pc', label: 'Цены на компьютеры' },
@@ -206,6 +245,7 @@ const related = computed(() => {
       { href: '/prices?device=software', label: 'Цены на установку ПО' },
     ],
     'dopolnitelnye-uslugi': [
+      { href: '/vyezd-mastera', label: 'Выезд мастера по Сургуту' },
       { href: '/contacts', label: 'Передача и забор техники' },
       { href: '/remont-noutbukov', label: 'Ремонт ноутбуков' },
       { href: '/prices?device=additional', label: 'Цены на доп. услуги' },
@@ -219,6 +259,26 @@ const related = computed(() => {
       { href: '/remont-noutbukov', label: 'Ремонт ноутбуков' },
       { href: '/ustanovka-po', label: 'Установка Windows' },
       { href: '/prices?device=notebook', label: 'Цены на ноутбуки' },
+    ],
+    'remont-materinskoi-platy': [
+      { href: '/remont-kompyuterov', label: 'Ремонт компьютеров в Сургуте' },
+      { href: '/chistka-kompyutera', label: 'Чистка компьютера от пыли' },
+      { href: '/prices?device=pc', label: 'Цены на ремонт ПК' },
+    ],
+    'chistka-kompyutera': [
+      { href: '/remont-kompyuterov', label: 'Ремонт компьютеров в Сургуте' },
+      { href: '/sborka-igrovogo-pk', label: 'Сборка и апгрейд игрового ПК' },
+      { href: '/prices?device=pc', label: 'Цены на ремонт ПК' },
+    ],
+    'sborka-igrovogo-pk': [
+      { href: '/remont-kompyuterov', label: 'Ремонт компьютеров в Сургуте' },
+      { href: '/chistka-kompyutera', label: 'Чистка компьютера от пыли' },
+      { href: '/prices?device=pc', label: 'Цены на ремонт ПК' },
+    ],
+    'vyezd-mastera': [
+      { href: '/dopolnitelnye-uslugi', label: 'Дополнительные услуги' },
+      { href: '/contacts', label: 'Контакты и передача техники' },
+      { href: '/prices?device=additional', label: 'Цены на доп. услуги' },
     ],
   }
 
@@ -309,6 +369,30 @@ const seoScope = computed(() => {
       lead: 'Обслуживаем все поколения MacBook Air и MacBook Pro — как на Intel, так и на чипах Apple Silicon M1, M2, M3 и M4.',
       brands: ['MacBook Air 13″ и 15″ (Intel, M1, M2, M3, M4)', 'MacBook Pro 13″, 14″, 15″ и 16″ (Intel, M1–M4 Pro / Max)', 'Старые и редкие модели MacBook и MacBook Pro Retina'],
       works: ['Замена дисплейного модуля Retina в сборе и шлейфа матрицы', 'Замена аккумулятора (при вздутии, износе или ошибке «Рекомендуется замена»)', 'Замена клавиатуры, тачпада и топкейса', 'Ремонт и замена разъёмов USB-C / MagSafe, чистка охлаждения', 'Ультразвуковая чистка и компонентный ремонт платы после залития'],
+    },
+    'remont-materinskoi-platy': {
+      title: 'Ремонт материнских плат настольных компьютеров в Сургуте',
+      lead: 'Восстанавливаем платы на компонентном уровне: проверяем цепи питания и запуска, паяем дорожки и разъёмы, восстанавливаем сокет и прошиваем BIOS.',
+      brands: ['ASUS, MSI, Gigabyte, ASRock, Biostar', 'Процессорные сокеты Intel и AMD, включая LGA и AM4/AM5', 'Серверные и рабочие платы, мини-ПК и сборки на заказ'],
+      works: ['Диагностика цепей питания и последовательности запуска', 'Компонентный ремонт и восстановление повреждённых дорожек', 'BGA-ремонт и восстановление процессорного сокета', 'Обновление и восстановление BIOS на программаторе', 'Замена разъёмов питания, USB, SATA и элементов питающих цепей'],
+    },
+    'chistka-kompyutera': {
+      title: 'Обслуживание и чистка системного блока в Сургуте',
+      lead: 'Убираем пыль из радиаторов, кулеров и корпуса, обновляем термопасту и проверяем температуры и частоты под нагрузкой после обслуживания.',
+      brands: ['Игровые ПК с воздушным и жидкостным охлаждением', 'Офисные и домашние системные блоки, мини-ПК', 'Процессоры Intel и AMD, видеокарты NVIDIA и Radeon'],
+      works: ['Полная чистка радиаторов, вентиляторов и фильтров от пыли', 'Замена термопасты и термопрокладок по состоянию узлов', 'Проверка помпы, контура и радиаторов жидкостного охлаждения', 'Стресс-тест CPU/GPU/памяти и контроль температур', 'Проверка SMART и состояния накопителей'],
+    },
+    'sborka-igrovogo-pk': {
+      title: 'Сборка и апгрейд компьютера под ваши задачи в Сургуте',
+      lead: 'Подбираем совместимые комплектующие или обновляем существующий ПК: видеокарта, процессор, память, SSD, блок питания и охлаждение.',
+      brands: ['Игровые платформы Intel и AMD, видеокарты NVIDIA GeForce и AMD Radeon', 'Материнские платы ASUS, MSI, Gigabyte, ASRock', 'Накопители NVMe/SATA SSD и оперативная память DDR4/DDR5'],
+      works: ['Подбор конфигурации под бюджет, игры или рабочие задачи', 'Сборка игрового ПК, включая водяное охлаждение', 'Замена видеокарты, процессора, блока питания и системы охлаждения', 'Установка SSD NVMe/SATA и оперативной памяти, перенос данных', 'Настройка BIOS, Windows, драйверов и проверка стабильности'],
+    },
+    'vyezd-mastera': {
+      title: 'Компьютерная помощь и выезд мастера по Сургуту',
+      lead: 'Приедем для диагностики и настройки на месте или заберём технику в мастерскую. Время приезда и стоимость выезда согласуем до начала работ.',
+      brands: ['Домашние и офисные компьютеры, ноутбуки и моноблоки', 'Смартфоны, планшеты и периферия', 'Сети Wi-Fi, роутеры, принтеры и сканеры'],
+      works: ['Выезд мастера по Сургуту для диагностики на месте', 'Настройка Wi-Fi сети, роутера, принтера или сканера', 'Установка и настройка ПО, перенос данных', 'Забор и доставка техники по согласованию', 'Оформление приёмки и фиксация состояния устройства'],
     },
   }
   return map[slug] || null

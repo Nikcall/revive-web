@@ -75,6 +75,10 @@ export const SLUG_TO_DEVICE_ID: Record<string, string> = {
   'ustanovka-po': 'software',
   'dopolnitelnye-uslugi': 'additional',
   'chistka-noutbuka': 'notebook',
+  'remont-materinskoi-platy': 'pc',
+  'chistka-kompyutera': 'pc',
+  'sborka-igrovogo-pk': 'pc',
+  'vyezd-mastera': 'additional',
 }
 
 export function deviceIdFromSlug(slug?: string | null) {

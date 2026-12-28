@@ -16,6 +16,10 @@ const STATIC_ROUTES = [
   '/ustanovka-po',
   '/dopolnitelnye-uslugi',
   '/chistka-noutbuka',
+  '/remont-materinskoi-platy',
+  '/chistka-kompyutera',
+  '/sborka-igrovogo-pk',
+  '/vyezd-mastera',
   '/uslugi',
   '/b2b',
 ]
