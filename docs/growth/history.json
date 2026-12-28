@@ -16,7 +16,19 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-001-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/remont-kompyuterov": 0,
+          "/remont-noutbukov": 0,
+          "/remont-macbook": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-002",
@@ -38,7 +50,22 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-002-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/remont-materinskoi-platy": 0,
+          "/chistka-kompyutera": 0,
+          "/sborka-igrovogo-pk": 0,
+          "/vyezd-mastera": 0,
+          "/remont-kompyuterov": 0,
+          "/dopolnitelnye-uslugi": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-003",
@@ -55,7 +82,17 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-003-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-004",
@@ -79,7 +116,24 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-004-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/articles/noutbuk-ne-vklyuchaetsya-chto-delat": 0,
+          "/articles/zaliv-noutbuka-ili-telefona-pervye-shagi": 0,
+          "/articles/kak-sohranit-dannye-esli-disk-ne-opredelyaetsya": 0,
+          "/articles/iphone-bystro-razryazhaetsya-kogda-menyat-akkumulyator": 0,
+          "/articles/kompyuter-perezagruzhaetsya-i-greetsya-prichiny": 0,
+          "/cases/gigabyte-b450m-post-00": 0,
+          "/cases/iphone-12-mini-face-id": 0,
+          "/cases/system-block-bsod-unexpected-kernel": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-005",
@@ -101,7 +155,22 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-005-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/remont-iphone": 0,
+          "/remont-ipad": 0,
+          "/remont-monoblokov": 0,
+          "/remont-smartfonov": 0,
+          "/vyezd-mastera": 0,
+          "/contacts": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-006",
@@ -122,7 +191,21 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-006-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/remont-kompyuterov": 0,
+          "/remont-noutbukov": 0,
+          "/uslugi": 0,
+          "/prices": 0,
+          "/": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-007",
@@ -144,7 +227,22 @@
       "date": "2026-12-28",
       "revision": "revive-web:web-007-20261228"
     },
-    "reviews": []
+    "reviews": [],
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/articles/iphone-bystro-razryazhaetsya-kogda-menyat-akkumulyator": 0,
+          "/articles/zaliv-noutbuka-ili-telefona-pervye-shagi": 0,
+          "/cases/gigabyte-b450m-post-00": 0,
+          "/cases/iphone-12-mini-face-id": 0,
+          "/remont-planshetov": 0,
+          "/dopolnitelnye-uslugi": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
+    }
   },
   {
     "id": "WEB-008",
@@ -182,6 +280,37 @@
       ],
       "imagesMatched": 11,
       "backup": "revive-web-production-before-web008"
+    },
+    "baseline": {
+      "asOf": "2026-12-28",
+      "counts": {
+        "before": {
+          "/remont-kompyuterov": 0,
+          "/remont-noutbukov": 0,
+          "/remont-macbook": 0,
+          "/chistka-noutbuka": 0,
+          "/remont-monoblokov": 0,
+          "/ustanovka-po": 0,
+          "*": 0
+        }
+      },
+      "note": "MEASURE-001: revive_crm.leads, source=website, isdeleted IS NOT TRUE. COUNT(*)=0 (2026-11-30 inclusive to 2026-12-28 exclusive, UTC+05). Owner SQL result. Per-path zeros inferred from total."
     }
+  },
+  {
+    "id": "WEB-009",
+    "date": "2026-12-28",
+    "title": "Визиты по UTM и конверсия в лиды",
+    "base": "WEB-008 / CRM 2b21a9f",
+    "paths": [
+      "/",
+      "/remont-kompyuterov",
+      "/remont-noutbukov"
+    ],
+    "changes": "Событие визита после согласия, связь с формами сайта и отчёт CRM. Патч CRM включает миграцию 139.",
+    "hypothesis": "Сопоставление визитов и лидов покажет, где теряются обращения с размеченных площадок.",
+    "context": "CRM 6ee6590 в feature/web009-utm-visits. Проверены 42 теста, две сборки, выборка PGlite и локальная передача. Перед выпуском проверить штатный PostgreSQL и полный цикл на стенде. Порядок выпуска в README.md. Отдельный журнал Studio недоступен.",
+    "release": null,
+    "reviews": []
   }
 ]

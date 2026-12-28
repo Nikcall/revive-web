@@ -21,6 +21,7 @@ export type AttributionSnapshot = {
 }
 
 export type WebsiteLeadPayload = {
+  website_visit_id?: string
   name: string
   phone: string
   message: string

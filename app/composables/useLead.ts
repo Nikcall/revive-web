@@ -1,5 +1,6 @@
 import type { WebsiteLeadPayload } from '#shared/lead-contract'
 import { emptyToNull } from '#shared/lead-contract'
+import { currentVisitId } from '../utils/utmVisits'
 
 export type LeadSubmitInput = {
   name: string
@@ -20,6 +21,7 @@ export type LeadSubmitInput = {
 
 export async function submitLead(input: LeadSubmitInput) {
   const body: WebsiteLeadPayload = {
+    website_visit_id: currentVisitId(),
     name: input.name,
     phone: input.phone,
     message: input.message,

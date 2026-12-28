@@ -36,6 +36,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const payload: WebsiteLeadPayload = {
+    ...(getCookie(event, 'revive_cookie_consent') === 'accepted' &&
+      typeof body.website_visit_id === 'string' &&
+      /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.website_visit_id)
+      ? { website_visit_id: body.website_visit_id } : {}),
     name: clip(body.name, 120),
     phone,
     message: clip(body.message, 2000),
