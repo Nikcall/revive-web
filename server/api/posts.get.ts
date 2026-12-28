@@ -52,7 +52,9 @@ export default defineEventHandler(async (event) => {
   const limit = Math.min(Number(query.limit) || 20, 50)
 
   if (!base) {
-    return { data: [] }
+    // Для одиночного slug пустой список нельзя отдавать как статью:
+    // страница трактует [] как существующий пост и рендерит undefined.
+    return { data: slug ? null : [] }
   }
 
   try {
@@ -84,6 +86,6 @@ export default defineEventHandler(async (event) => {
 
     return { data: (body.data || []).map((item) => mapPost(item, base)) }
   } catch {
-    return { data: [] }
+    return { data: slug ? null : [] }
   }
 })

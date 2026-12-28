@@ -30,7 +30,11 @@ export async function usePosts(opts?: { featured?: boolean; category?: string; l
 
 export async function usePost(slug: string) {
   const { data } = await useAsyncData(`post-${slug}`, () =>
-    $fetch<{ data: PostItem | null }>(`/api/posts?slug=${slug}`)
+    $fetch<{ data: PostItem | PostItem[] | null }>(`/api/posts?slug=${slug}`)
   )
-  return { post: computed(() => data.value?.data || null) }
+  // Защита от старого API/кэша: список вместо объекта — не статья.
+  return { post: computed(() => {
+    const item = data.value?.data
+    return item && !Array.isArray(item) && item.slug ? item : null
+  }) }
 }

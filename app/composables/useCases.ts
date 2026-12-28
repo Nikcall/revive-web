@@ -32,7 +32,11 @@ export async function useCases(opts?: { featured?: boolean; limit?: number }) {
 
 export async function useCase(slug: string) {
   const { data } = await useAsyncData(`case-${slug}`, () =>
-    $fetch<{ data: CaseItem | null }>(`/api/cases?slug=${slug}`)
+    $fetch<{ data: CaseItem | CaseItem[] | null }>(`/api/cases?slug=${slug}`)
   )
-  return { caseItem: computed(() => data.value?.data || null) }
+  // Защита от старого API/кэша: список вместо объекта — не кейс.
+  return { caseItem: computed(() => {
+    const item = data.value?.data
+    return item && !Array.isArray(item) && item.slug ? item : null
+  }) }
 }

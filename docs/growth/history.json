@@ -56,5 +56,29 @@
       "revision": "revive-web:web-003-20261228"
     },
     "reviews": []
+  },
+  {
+    "id": "WEB-004",
+    "date": "2026-12-28",
+    "title": "Исправление пустых статей и кейсов при сбое CMS",
+    "base": "b314051",
+    "paths": [
+      "/articles/noutbuk-ne-vklyuchaetsya-chto-delat",
+      "/articles/zaliv-noutbuka-ili-telefona-pervye-shagi",
+      "/articles/kak-sohranit-dannye-esli-disk-ne-opredelyaetsya",
+      "/articles/iphone-bystro-razryazhaetsya-kogda-menyat-akkumulyator",
+      "/articles/kompyuter-perezagruzhaetsya-i-greetsya-prichiny",
+      "/cases/gigabyte-b450m-post-00",
+      "/cases/iphone-12-mini-face-id",
+      "/cases/system-block-bsod-unexpected-kernel"
+    ],
+    "changes": "API /api/posts и /api/cases при отсутствии Directus или ошибке запроса для одиночного slug теперь возвращают data: null вместо пустого списка. Composables usePost/useCase нормализуют ответ и требуют объект со slug, иначе страница отдаёт честный 404 вместо битого 200 с undefined — REVIVE.",
+    "hypothesis": "Статьи и кейсы перестанут попадать в индекс с дублирующимся title undefined — REVIVE и пустым H1 при кратковременных сбоях CMS.",
+    "context": "Дефект воспроизведён аудитом 28 декабря: 7 страниц отдавали title undefined — REVIVE при теряемой связи с Directus. Яндекс Вебмастер ранее показывал 2 дублирующихся title — вероятно, следствие этого бага.",
+    "release": {
+      "date": "2026-12-28",
+      "revision": "revive-web:web-004-20261228"
+    },
+    "reviews": []
   }
 ]

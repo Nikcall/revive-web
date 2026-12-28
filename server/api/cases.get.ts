@@ -57,7 +57,8 @@ export default defineEventHandler(async (event) => {
   const limit = Math.min(Number(query.limit) || 20, 50)
 
   if (!base) {
-    return { data: [] }
+    // См. posts.get.ts: для одиночного slug нужна семантика null, не [].
+    return { data: slug ? null : [] }
   }
 
   try {
@@ -88,6 +89,6 @@ export default defineEventHandler(async (event) => {
 
     return { data: (body.data || []).map((item) => mapCase(item, base)) }
   } catch {
-    return { data: [] }
+    return { data: slug ? null : [] }
   }
 })
