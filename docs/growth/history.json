@@ -80,5 +80,27 @@
       "revision": "revive-web:web-004-20261228"
     },
     "reviews": []
+  },
+  {
+    "id": "WEB-005",
+    "date": "2026-12-28",
+    "title": "Сжатие hero- и OG-изображений услуг",
+    "base": "5407732",
+    "paths": [
+      "/remont-iphone",
+      "/remont-ipad",
+      "/remont-monoblokov",
+      "/remont-smartfonov",
+      "/vyezd-mastera",
+      "/contacts"
+    ],
+    "changes": "Пять PNG hero-изображений заменены на JPG-версии 1200px q82: iphone 1692343->103792, ipad 1596517->77294, monoblok 1593059->83120, smartphone 1604487->80608, visit-handover 1563335->72974 байт. Обновлены ссылки в [slug].vue и фон VisitInfo.vue.",
+    "hypothesis": "Уменьшение веса hero/OG-картинок улучшит мобильную скорость и LCP посадочных страниц без визуальной потери на отображаемых размерах.",
+    "context": "Аудит 28 декабря: OG/hero PNG занимали 1.5-1.7 МБ при отображении максимум 560px. Исходные PNG сохранены в репозитории, используются JPG-копии.",
+    "release": {
+      "date": "2026-12-28",
+      "revision": "revive-web:web-005-20261228"
+    },
+    "reviews": []
   }
 ]
